@@ -16,7 +16,6 @@ import impacthub.lookup.ResourceCategory;
 import impacthub.notification.Channel;
 import impacthub.notification.NotificationService;
 import impacthub.notification.channels.EmailStrategy;
-import impacthub.notification.channels.SmsStrategy;
 import impacthub.notification.channels.SocialMediaStrategy;
 import impacthub.observer.AttendeeNotificationObserver;
 import impacthub.observer.ReceiptObserver;
@@ -49,8 +48,6 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         NotificationService notificationService = new NotificationService();
-        notificationService.registerStrategy(Channel.EMAIL, new EmailStrategy());
-        notificationService.registerStrategy(Channel.SMS, new SmsStrategy());
         notificationService.registerStrategy(Channel.SOCIAL, new SocialMediaStrategy());
         notificationService.setStrategy(new EmailStrategy());
 
