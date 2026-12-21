@@ -86,6 +86,23 @@ public class ImpactHubFacade {
         return events.sellTicket(event, person, extras);
     }
 
+    /**
+     * Closes the event: one that has already taken place is completed, a future one is cancelled.
+     * Returns what was done, for the admin page to show.
+     */
+    public String closeEvent(int eventId) {
+        Event event = eventTable.findById(eventId);
+        if (event == null) {
+            throw new IllegalArgumentException("No event with id " + eventId + ".");
+        }
+        if (event.getDate().isAfter(LocalDateTime.now())) {
+            events.cancelEvent(event);
+            return "Cancelled " + event.getName() + ".";
+        }
+        events.completeEvent(event);
+        return "Completed " + event.getName() + ".";
+    }
+
     /** kind "TAX": the tax statement of donor targetId for the given year. */
     public String generateReport(String kind, int targetId, int year) {
         if ("TAX".equals(kind)) {

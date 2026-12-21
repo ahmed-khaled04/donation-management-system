@@ -6,6 +6,7 @@ import impacthub.beneficiary.Resource;
 import impacthub.donation.DonationService;
 import impacthub.event.Event;
 import impacthub.event.EventService;
+import impacthub.event.EventStatus;
 import impacthub.event.ticket.Ticket;
 import impacthub.lookup.ResourceCategory;
 import impacthub.people.Donor;
@@ -78,6 +79,27 @@ class ImpactHubFacadeTest {
         assertEquals(1, events.getTicketsByEvent(gala).size());
         assertThrows(IllegalArgumentException.class, () -> facade.bookEvent(999, gala.getId(), List.of()));
         assertThrows(IllegalArgumentException.class, () -> facade.bookEvent(sara.getId(), 999, List.of()));
+    }
+
+    @Test
+    void closingAFutureEventCancelsItOnce() {
+        Event gala = events.createEvent("Fundraiser", "Gala", LocalDateTime.now().plusDays(3), "Hall");
+
+        assertEquals("Cancelled Gala.", facade.closeEvent(gala.getId()));
+        assertEquals(EventStatus.CANCELLED, new GenericDAO<>(Event.class).findById(gala.getId()).getStatus());
+        assertEquals(0, facade.getOverview().getUpcomingEvents());
+        assertThrows(IllegalArgumentException.class, () -> facade.closeEvent(gala.getId()));
+        assertThrows(IllegalArgumentException.class, () -> facade.closeEvent(999));
+    }
+
+    @Test
+    void closingAPastEventCompletesIt() {
+        Event gala = events.createEvent("Fundraiser", "Gala", LocalDateTime.now().plusDays(3), "Hall");
+        gala.updateDate(LocalDateTime.now().minusDays(1)); // the service refuses past dates, so set it directly
+        new GenericDAO<>(Event.class).update(gala);
+
+        assertEquals("Completed Gala.", facade.closeEvent(gala.getId()));
+        assertEquals(EventStatus.COMPLETED, new GenericDAO<>(Event.class).findById(gala.getId()).getStatus());
     }
 
     @Test
