@@ -195,4 +195,41 @@ class ObserversTest {
         distributions.notifyObservers(new ChangeEvent("DISTRIBUTION_RECORDED", new Distribution(null, rice, 25)));
         assertEquals(75, rice.getStockQuantity());
     }
+
+    @Test
+    void thankYouObserverStopsAfterRemoveObserver() {
+        ThankYouObserver thanks = new ThankYouObserver(donationService, notifications);
+        donationService.removeObserver(thanks);
+        donationService.notifyObservers(donation(15));
+        assertTrue(sentTo.isEmpty());
+    }
+
+    @Test
+    void receiptObserverStopsAfterRemoveObserver() {
+        ReceiptObserver receipts = new ReceiptObserver(donationService);
+        donationService.removeObserver(receipts);
+        String out = printed(() -> donationService.notifyObservers(donation(30)));
+        assertFalse(out.contains("Receipt"));
+    }
+
+    @Test
+    void attendeeObserverStopsAfterRemoveObserver() {
+        EventService events = new EventService();
+        Event event = new Fundraiser("Gala", LocalDateTime.of(2026, 12, 1, 18, 0), "Hall A");
+        event.register(donor);
+        AttendeeNotificationObserver attendees = new AttendeeNotificationObserver(events, notifications);
+        events.removeObserver(attendees);
+        events.notifyObservers(new ChangeEvent("EVENT_REMINDER", event));
+        assertTrue(sentTo.isEmpty());
+    }
+
+    @Test
+    void stockObserverStopsAfterRemoveObserver() {
+        DistributionService distributions = new DistributionService();
+        Resource rice = new Resource("Rice", "bag", 100, null);
+        StockObserver stock = new StockObserver(distributions);
+        distributions.removeObserver(stock);
+        distributions.notifyObservers(new ChangeEvent("DISTRIBUTION_RECORDED", new Distribution(null, rice, 25)));
+        assertEquals(100, rice.getStockQuantity());
+    }
 }
