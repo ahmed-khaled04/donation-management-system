@@ -118,7 +118,7 @@ class DonationServiceTest {
         service.recordDonation("Online", donor, 100);
         service.recordDonation("Check", donor, 50);
         int year = LocalDate.now().getYear();
-        assertTrue(service.generateTaxStatement(donor, year).endsWith("total 150.0"));
-        assertTrue(service.generateTaxStatement(donor, year - 1).endsWith("total 0.0"));
+        assertTrue(service.generateTaxStatement(donor, year).contains("Total: 150.0 EGP"));
+        assertTrue(service.generateTaxStatement(donor, year - 1).contains("Total: 0.0 EGP"));
     }
 }
