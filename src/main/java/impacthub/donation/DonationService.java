@@ -11,6 +11,7 @@ import impacthub.observer.Subject;
 import impacthub.people.Donor;
 import impacthub.people.Person;
 import impacthub.persistence.GenericDAO;
+import impacthub.report.TaxStatementReport;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -58,13 +59,9 @@ public class DonationService implements Subject {
                 .toList();
     }
 
+    /** The donor's signed statement for the year, built by the TaxStatementReport template. */
     public String generateTaxStatement(Donor donor, int year) {
-        double total = getDonationsByDonor(donor).stream()
-                .filter(d -> d.getDate().getYear() == year)
-                .mapToDouble(Donation::getAmount)
-                .sum();
-        return "Tax statement " + year + " for " + donor.getName() + " (tax id " + donor.getTaxId() + "): total "
-                + total;
+        return new TaxStatementReport(this, donor, year).generate();
     }
 
     /** Options: "TAX" adds tax information, "THANK_YOU" adds a thank-you note. */
