@@ -10,6 +10,7 @@ import impacthub.event.ticket.Ticket;
 import impacthub.lookup.ResourceCategory;
 import impacthub.people.Donor;
 import impacthub.people.PersonService;
+import impacthub.people.Role;
 import impacthub.people.Volunteer;
 import impacthub.persistence.GenericDAO;
 import impacthub.volunteer.Assignment;
@@ -62,8 +63,8 @@ class ImpactHubFacadeTest {
         assertEquals(2, o.getDonationCount());
         assertEquals(1, o.getUpcomingEvents());
         assertEquals(4, o.getVolunteerHours());
-        assertEquals(1, o.getUsersByRole().get("Donor"));
-        assertEquals(1, o.getUsersByRole().get("Volunteer"));
+        assertEquals(1, o.getUsersByRole().get(Role.DONOR));
+        assertEquals(1, o.getUsersByRole().get(Role.VOLUNTEER));
         assertEquals(List.of("Rice"), o.getLowStock().stream().map(Resource::getName).toList());
     }
 
@@ -84,7 +85,25 @@ class ImpactHubFacadeTest {
         people.register("Volunteer", "Ali", "ali@mail.com", "01000000002", "pass");
 
         assertEquals(2, facade.listUsers(null).size());
-        assertEquals(List.of("Ali"), facade.listUsers("Volunteer").stream().map(p -> p.getName()).toList());
+        assertEquals(List.of("Ali"), facade.listUsers(Role.VOLUNTEER).stream().map(p -> p.getName()).toList());
+    }
+
+    @Test
+    void staffAccountsAreCreatedOnlyThroughTheFacade() {
+        var staff = facade.createStaffAccount("Nour", "nour@mail.com", "01000000003", "pass");
+
+        assertEquals(Role.STAFF, staff.getRole());
+        assertEquals(List.of("Nour"), facade.listUsers(Role.STAFF).stream().map(p -> p.getName()).toList());
+        assertThrows(IllegalArgumentException.class,
+                () -> facade.createStaffAccount("Nour", "nour@mail.com", "01000000003", "pass"));
+    }
+
+    @Test
+    void adminsCannotBeDeleted() {
+        var admin = people.register("Admin", "Boss", "boss@mail.com", "01000000004", "pass");
+
+        assertThrows(IllegalArgumentException.class, () -> facade.deleteUser(admin.getId()));
+        assertEquals(1, facade.listUsers(Role.ADMIN).size());
     }
 
     @Test

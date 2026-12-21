@@ -11,12 +11,13 @@ import impacthub.event.ticket.Ticket;
 import impacthub.people.Donor;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
+import impacthub.people.Role;
 import impacthub.people.Volunteer;
 import impacthub.persistence.GenericDAO;
 import impacthub.volunteer.VolunteerService;
 
 import java.time.LocalDateTime;
-import java.util.LinkedHashMap;
+import java.util.EnumMap;
 import java.util.List;
 import java.util.Map;
 
@@ -61,15 +62,15 @@ public class ImpactHubFacade {
                 .filter(Volunteer.class::isInstance)
                 .mapToDouble(p -> ((Volunteer) p).getTotalHours())
                 .sum();
-        Map<String, Integer> byType = new LinkedHashMap<>();
+        Map<Role, Integer> byRole = new EnumMap<>(Role.class);
         for (Person p : everyone) {
-            byType.merge(p.getClass().getSimpleName(), 1, Integer::sum);
+            byRole.merge(p.getRole(), 1, Integer::sum);
         }
 
         List<Resource> lowStock = resourceTable.findAll().stream()
                 .filter(r -> r.getStockQuantity() < LOW_STOCK_LIMIT)
                 .toList();
-        return new AdminOverview(totalRaised, allDonations.size(), upcoming, hours, byType, lowStock);
+        return new AdminOverview(totalRaised, allDonations.size(), upcoming, hours, byRole, lowStock);
     }
 
     /** Registers the person for the event and sells them a ticket ("VIP" / "MEAL" extras). */
@@ -96,14 +97,23 @@ public class ImpactHubFacade {
         throw new IllegalArgumentException("Unknown report: " + kind + ".");
     }
 
-    /** type is "Donor", "Volunteer", "Beneficiary"..., or null for everyone. */
-    public List<Person> listUsers(String type) {
+    /** role null lists everyone. */
+    public List<Person> listUsers(Role role) {
         return people.searchByName("").stream()
-                .filter(p -> type == null || p.getClass().getSimpleName().equals(type))
+                .filter(p -> role == null || p.getRole() == role)
                 .toList();
     }
 
+    /** Staff accounts are only made here, never through the public sign-up. */
+    public Person createStaffAccount(String name, String email, String phone, String password) {
+        return people.register("Staff", name, email, phone, password);
+    }
+
+    /** Admin accounts cannot be deleted from the admin page, so there is always someone who can open it. */
     public boolean deleteUser(int id) {
+        if (people.findById(id) instanceof Person p && p.getRole() == Role.ADMIN) {
+            throw new IllegalArgumentException("Admin accounts cannot be deleted here.");
+        }
         return people.delete(id);
     }
 }

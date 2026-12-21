@@ -6,6 +6,7 @@ import impacthub.donation.DonationService;
 import impacthub.event.EventService;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
+import impacthub.people.Role;
 import impacthub.volunteer.VolunteerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -71,7 +72,7 @@ class AdminControllerTest {
         controller.loadOverview();
         controller.loadUsers(null);
 
-        assertEquals(1, view.overview.getUsersByRole().get("Donor"));
+        assertEquals(1, view.overview.getUsersByRole().get(Role.DONOR));
         assertEquals(1, view.users.size());
     }
 
@@ -85,6 +86,16 @@ class AdminControllerTest {
 
         controller.deleteUser(sara.getId());
         assertEquals("No user with id " + sara.getId() + ".", view.message);
+    }
+
+    @Test
+    void createStaffShowsTheNewAccountOrTheError() {
+        controller.createStaff("Nour", "nour@mail.com", "01000000003", "pass");
+        assertTrue(view.message.startsWith("Created staff account #"));
+        assertEquals(1, view.overview.getUsersByRole().get(Role.STAFF));
+
+        controller.createStaff("Nour", "nour@mail.com", "01000000003", "pass");
+        assertEquals("The e-mail nour@mail.com is already registered.", view.message);
     }
 
     @Test
