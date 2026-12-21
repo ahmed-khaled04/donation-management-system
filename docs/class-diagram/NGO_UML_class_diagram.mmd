@@ -110,12 +110,11 @@ direction TB
         }
 
         class SmtpMailClient {
-            +connect(host: String, port: int, user: String) void
-            +sendMail(address: String, subject: String, htmlBody: String) void
+            +sendMail(address: String, subject: String, body: String) boolean
         }
 
         class SmsGatewayClient {
-            +sendText(phoneNumber: String, text: String) int
+            +sendText(phone: String, text: String) boolean
         }
 
     }
@@ -670,6 +669,7 @@ direction TB
             +deleteUser(id: int) void
             +undoLast() void
             +redoLast() void
+            +closeEvent(eventId: int) void
             +generateReport(kind: String, targetId: int, year: int) void
         }
 
@@ -762,8 +762,8 @@ direction TB
             -redoStack: Deque~Command~
             +setCommand(c: Command) void
             +executeCommand() void
-            +undoButtonWasPushed() void
-            +redoButtonWasPushed() void
+            +undoButtonWasPushed() boolean
+            +redoButtonWasPushed() boolean
             +getHistory() List~Command~
         }
 
@@ -881,6 +881,7 @@ direction TB
             -creator: Supplier~View~
             -session: Session
             -allowed: Set~Role~
+            -onDenied: Runnable
             +show() void
             +showMessage(msg: String) void
             -canOpen() boolean
@@ -903,6 +904,19 @@ direction TB
             +listUsers(role: Role) List~Person~
             +createStaffAccount(name: String, email: String, phone: String, password: String) Person
             +deleteUser(id: int) boolean
+        }
+
+        class CreateStaffCommand {
+            -receiver: ImpactHubFacade
+            -name: String
+            -email: String
+            -phone: String
+            -password: String
+            -staff: Person
+            +execute() void
+            +undo() void
+            +getDescription() String
+            +getStaff() Person
         }
 
         class AdminOverview {
@@ -1379,6 +1393,9 @@ direction TB
     View <|.. AdminView
     AdminView "1" -- "1" AdminController
     AdminController --> ImpactHubFacade : facade
+    Command <|.. CreateStaffCommand
+    AdminController ..> CreateStaffCommand : creates
+    CreateStaffCommand --> ImpactHubFacade : receiver
     AdminView ..> AdminOverview : shows
     AdminOverview ..> Role : counts by
     AdminOverview ..> Resource : low stock

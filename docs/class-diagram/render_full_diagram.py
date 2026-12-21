@@ -122,7 +122,7 @@ def main():
     head = (header.replace("rankdir=LR", "rankdir=TB")
                   .replace("nodesep=0.45, ranksep=1.1",
                            # wider spacing trips a Graphviz bug in right-angle routing
-                           "nodesep=0.9, ranksep=1.1" if ORTHO else "nodesep=1.1, ranksep=1.3")
+                           "nodesep=1.0, ranksep=1.2" if ORTHO else "nodesep=1.1, ranksep=1.3")
                   .replace("mclimit=4", "mclimit=8"))
     head = head.replace('edge [fontname="Helvetica,sans-Serif", fontsize=10, fontcolor="#4a5468", penwidth=1.7, arrowsize=1.2]',
                         'edge [fontname="Helvetica,sans-Serif", fontsize=12, penwidth=2.4, arrowsize=1.4]')
