@@ -2,7 +2,9 @@ package impacthub.event;
 
 import impacthub.TestDb;
 import impacthub.event.ticket.Ticket;
+import impacthub.notification.Channel;
 import impacthub.notification.NotificationService;
+import impacthub.notification.NotificationStrategy;
 import impacthub.observer.AttendeeNotificationObserver;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
@@ -122,7 +124,10 @@ class EventServiceTest {
     void changesAreSavedAndNotifyOnlyPeopleWhoStillExist() {
         List<Integer> notified = new ArrayList<>();
         NotificationService notifications = new NotificationService();
-        notifications.setStrategy((to, msg) -> notified.add(to.getId()));
+        NotificationStrategy spy = (to, msg) -> notified.add(to.getId());
+        notifications.setStrategy(spy);
+        notifications.registerStrategy(Channel.EMAIL, spy);
+        notifications.registerStrategy(Channel.SMS, spy);
         new AttendeeNotificationObserver(service, notifications);
         service.registerAttendee(gala, sara);
         service.registerAttendee(gala, omar);
