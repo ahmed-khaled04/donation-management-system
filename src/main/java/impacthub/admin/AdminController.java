@@ -1,12 +1,13 @@
 package impacthub.admin;
 
-import impacthub.people.Person;
+import impacthub.command.CommandInvoker;
 import impacthub.people.Role;
 
 /** Handles the admin page's actions. It is the facade's client: it only talks to ImpactHubFacade. */
 public class AdminController {
     private final AdminView view;
     private final ImpactHubFacade facade;
+    private final CommandInvoker invoker = new CommandInvoker();
 
     public AdminController(AdminView view, ImpactHubFacade facade) {
         this.view = view;
@@ -23,13 +24,36 @@ public class AdminController {
     }
 
     public void createStaff(String name, String email, String phone, String password) {
+        CreateStaffCommand command = new CreateStaffCommand(facade, name, email, phone, password);
+        invoker.setCommand(command);
         try {
-            Person staff = facade.createStaffAccount(name, email, phone, password);
-            view.showMessage("Created staff account #" + staff.getId() + " for " + staff.getName() + ".");
-            loadOverview();
+            invoker.executeCommand();
+            view.showMessage("Created staff account #" + command.getStaff().getId() + " for "
+                    + command.getStaff().getName() + ".");
+            refreshAfterChange();
         } catch (IllegalArgumentException e) {
             view.showMessage(e.getMessage());
         }
+    }
+
+    public void undoLast() {
+        view.showMessage(invoker.undoButtonWasPushed() ? "Undone." : "Nothing to undo.");
+        refreshAfterChange();
+    }
+
+    public void redoLast() {
+        try {
+            view.showMessage(invoker.redoButtonWasPushed() ? "Redone." : "Nothing to redo.");
+        } catch (IllegalArgumentException e) {
+            // for example the e-mail was taken by someone else in the meantime
+            view.showMessage("Cannot redo: " + e.getMessage());
+        }
+        refreshAfterChange();
+    }
+
+    private void refreshAfterChange() {
+        loadOverview();
+        view.showHistory(invoker.getHistory());
     }
 
     public void deleteUser(int id) {

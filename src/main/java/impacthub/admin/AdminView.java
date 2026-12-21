@@ -2,6 +2,7 @@ package impacthub.admin;
 
 import impacthub.View;
 import impacthub.beneficiary.Resource;
+import impacthub.command.Command;
 import impacthub.people.Person;
 import impacthub.people.Role;
 import javafx.scene.Scene;
@@ -31,6 +32,7 @@ public class AdminView implements View {
     private TextArea overview;
     private ListView<String> users;
     private TextArea report;
+    private ListView<String> history;
 
     public AdminView(ImpactHubFacade facade) {
         controller = new AdminController(this, facade);
@@ -41,7 +43,7 @@ public class AdminView implements View {
         message = new Label();
         message.setStyle("-fx-text-fill: #b00020;");
 
-        TabPane tabs = new TabPane(overviewTab(), usersTab(), reportsTab());
+        TabPane tabs = new TabPane(overviewTab(), usersTab(), reportsTab(), historyTab());
         tabs.setTabClosingPolicy(TabPane.TabClosingPolicy.UNAVAILABLE);
         VBox root = new VBox(8, tabs, message);
         root.setStyle("-fx-padding: 10;");
@@ -136,6 +138,16 @@ public class AdminView implements View {
         return new Tab("Reports", new VBox(8, new HBox(8, kind, targetId, year, generate), report));
     }
 
+    private Tab historyTab() {
+        history = new ListView<>();
+        history.setPlaceholder(new Label("Nothing to undo."));
+        Button undo = new Button("Undo");
+        undo.setOnAction(e -> controller.undoLast());
+        Button redo = new Button("Redo");
+        redo.setOnAction(e -> controller.redoLast());
+        return new Tab("History", new VBox(8, new HBox(8, undo, redo), history));
+    }
+
     @Override
     public void showMessage(String msg) {
         message.setText(msg);
@@ -166,6 +178,11 @@ public class AdminView implements View {
                 .map(p -> "#" + p.getId() + "  " + p.getName() + "  |  " + p.getRole()
                         + "  |  " + p.getEmail())
                 .toList());
+    }
+
+    /** Most recent first. */
+    public void showHistory(List<Command> list) {
+        history.getItems().setAll(list.stream().map(Command::getDescription).toList());
     }
 
     public void showReport(String text) {
