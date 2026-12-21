@@ -1,0 +1,97 @@
+package impacthub.admin;
+
+import impacthub.TestDb;
+import impacthub.beneficiary.DistributionService;
+import impacthub.donation.DonationService;
+import impacthub.event.EventService;
+import impacthub.people.Person;
+import impacthub.people.PersonService;
+import impacthub.volunteer.VolunteerService;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.time.Year;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+/** The admin page's actions through the real controller; the view only records what it is told to show. */
+class AdminControllerTest {
+    private static class CapturingAdminView extends AdminView {
+        String message = "";
+        String report = "";
+        AdminOverview overview;
+        List<Person> users = List.of();
+
+        CapturingAdminView(ImpactHubFacade facade) {
+            super(facade);
+        }
+
+        @Override
+        public void showMessage(String msg) {
+            message = msg;
+        }
+
+        @Override
+        public void showOverview(AdminOverview o) {
+            overview = o;
+        }
+
+        @Override
+        public void showUsers(List<Person> list) {
+            users = list;
+        }
+
+        @Override
+        public void showReport(String text) {
+            report = text;
+        }
+    }
+
+    private PersonService people;
+    private DonationService donations;
+    private AdminController controller;
+    private CapturingAdminView view;
+
+    @BeforeEach
+    void setUp() {
+        TestDb.clear();
+        people = new PersonService();
+        donations = new DonationService();
+        ImpactHubFacade facade = new ImpactHubFacade(people, donations, new EventService(),
+                new VolunteerService(), new DistributionService());
+        view = new CapturingAdminView(facade);
+        controller = new AdminController(view, facade);
+    }
+
+    @Test
+    void loadsOverviewAndUsers() {
+        people.register("Donor", "Sara", "sara@mail.com", "01000000001", "pass");
+
+        controller.loadOverview();
+        controller.loadUsers(null);
+
+        assertEquals(1, view.overview.getUsersByRole().get("Donor"));
+        assertEquals(1, view.users.size());
+    }
+
+    @Test
+    void deletingRefreshesTheOverviewAndReportsUnknownIds() {
+        Person sara = people.register("Donor", "Sara", "sara@mail.com", "01000000001", "pass");
+
+        controller.deleteUser(sara.getId());
+        assertEquals("Deleted user #" + sara.getId() + ".", view.message);
+        assertTrue(view.overview.getUsersByRole().isEmpty());
+
+        controller.deleteUser(sara.getId());
+        assertEquals("No user with id " + sara.getId() + ".", view.message);
+    }
+
+    @Test
+    void reportErrorsAreShownAsMessages() {
+        controller.generateReport("TAX", 999, Year.now().getValue());
+
+        assertEquals("No donor with id 999.", view.message);
+        assertEquals("", view.report);
+    }
+}
