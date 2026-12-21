@@ -46,6 +46,8 @@ public class PersonService implements Subject {
             case "Donor" -> new Donor(cleanName, cleanEmail, cleanPhone, Channel.EMAIL);
             case "Volunteer" -> new Volunteer(cleanName, cleanEmail, cleanPhone, Channel.EMAIL);
             case "Beneficiary" -> new Beneficiary(cleanName, cleanEmail, cleanPhone, Channel.EMAIL);
+            case "Staff" -> new Staff(cleanName, cleanEmail, cleanPhone, Channel.EMAIL);
+            case "Admin" -> new Admin(cleanName, cleanEmail, cleanPhone, Channel.EMAIL);
             default -> throw new IllegalArgumentException("Unknown person type: " + type);
         };
         p.setPasswordHash(hash(password));
