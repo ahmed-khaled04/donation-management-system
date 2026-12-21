@@ -57,7 +57,7 @@ class ObserversTest {
     @Test
     void subjectNotifiesRegisteredObserversUntilRemoved() {
         StatsObserver stats = new StatsObserver();
-        donationService.addObserver(stats);
+        donationService.registerObserver(stats);
         donationService.notifyObservers(donation(10));
         donationService.removeObserver(stats);
         donationService.notifyObservers(donation(10));

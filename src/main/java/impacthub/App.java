@@ -55,13 +55,13 @@ public class App extends Application {
 
         PersonService personService = new PersonService();
         DonationService donationService = new DonationService();
-        donationService.addObserver(new StatsObserver());
-        donationService.addObserver(new ThankYouObserver(notificationService));
-        donationService.addObserver(new ReceiptObserver());
+        donationService.registerObserver(new StatsObserver());
+        donationService.registerObserver(new ThankYouObserver(notificationService));
+        donationService.registerObserver(new ReceiptObserver());
         EventService eventService = new EventService();
-        eventService.addObserver(new AttendeeNotificationObserver(notificationService));
+        eventService.registerObserver(new AttendeeNotificationObserver(notificationService));
         DistributionService distributionService = new DistributionService();
-        distributionService.addObserver(new StockObserver());
+        distributionService.registerObserver(new StockObserver());
         VolunteerService volunteerService = new VolunteerService();
 
         if (isEmptyDatabase(personService)) {
@@ -73,7 +73,7 @@ public class App extends Application {
         ActivityLogService activityLog = new ActivityLogService(session);
         List<Subject> tracked = List.of(session, personService, donationService, eventService,
                 volunteerService, distributionService);
-        tracked.forEach(subject -> subject.addObserver(activityLog));
+        tracked.forEach(subject -> subject.registerObserver(activityLog));
 
         Map<String, Supplier<View>> services = new LinkedHashMap<>();
         services.put("People", () -> new PersonView(personService, session));
@@ -83,7 +83,7 @@ public class App extends Application {
         services.put("Beneficiaries", () -> new BeneficiaryView(distributionService, personService));
         services.put("Lookup tables", () -> {
             LookupView lookups = new LookupView();
-            lookups.addObserver(activityLog);
+            lookups.registerObserver(activityLog);
             return lookups;
         });
 

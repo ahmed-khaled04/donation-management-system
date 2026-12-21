@@ -22,8 +22,8 @@ public class LookupView implements View {
     private final TextArea output = new TextArea();
 
     /** Lets the activity log follow what is done in this window. */
-    public void addObserver(Observer o) {
-        controller.addObserver(o);
+    public void registerObserver(Observer o) {
+        controller.registerObserver(o);
     }
 
     @Override
