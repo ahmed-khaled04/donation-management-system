@@ -2,6 +2,7 @@ package impacthub.admin;
 
 import impacthub.TestDb;
 import impacthub.beneficiary.DistributionService;
+import impacthub.command.Command;
 import impacthub.donation.DonationService;
 import impacthub.event.EventService;
 import impacthub.people.Person;
@@ -23,6 +24,7 @@ class AdminControllerTest {
         String report = "";
         AdminOverview overview;
         List<Person> users = List.of();
+        List<Command> history = List.of();
 
         CapturingAdminView(ImpactHubFacade facade) {
             super(facade);
@@ -41,6 +43,11 @@ class AdminControllerTest {
         @Override
         public void showUsers(List<Person> list) {
             users = list;
+        }
+
+        @Override
+        public void showHistory(List<Command> list) {
+            history = list;
         }
 
         @Override
@@ -96,6 +103,35 @@ class AdminControllerTest {
 
         controller.createStaff("Nour", "nour@mail.com", "01000000003", "pass");
         assertEquals("The e-mail nour@mail.com is already registered.", view.message);
+    }
+
+    @Test
+    void creatingStaffCanBeUndoneAndRedone() {
+        controller.createStaff("Nour", "nour@mail.com", "01000000003", "pass");
+        assertEquals(1, view.history.size());
+
+        controller.undoLast();
+        assertEquals("Undone.", view.message);
+        assertNull(view.overview.getUsersByRole().get(Role.STAFF));
+        assertTrue(view.history.isEmpty());
+
+        controller.redoLast();
+        assertEquals("Redone.", view.message);
+        assertEquals(1, view.overview.getUsersByRole().get(Role.STAFF));
+        assertNotNull(people.authenticate("nour@mail.com", "pass"), "the redone account can log in");
+
+        controller.undoLast();
+        controller.undoLast();
+        assertEquals("Nothing to undo.", view.message);
+    }
+
+    @Test
+    void aFailedCommandIsNotAddedToTheHistory() {
+        controller.createStaff("Nour", "not-an-email", "01000000003", "pass");
+
+        assertTrue(view.history.isEmpty());
+        controller.undoLast();
+        assertEquals("Nothing to undo.", view.message);
     }
 
     @Test
