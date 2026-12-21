@@ -38,8 +38,8 @@ class ActivityLogServiceTest {
         people = new PersonService();
         session = new Session();
         log = new ActivityLogService(session);
-        people.addObserver(log);
-        session.addObserver(log);
+        people.registerObserver(log);
+        session.registerObserver(log);
     }
 
     private List<String> descriptions() {
@@ -56,10 +56,10 @@ class ActivityLogServiceTest {
         EventService events = new EventService();
         VolunteerService volunteers = new VolunteerService();
         DistributionService distributions = new DistributionService();
-        donations.addObserver(log);
-        events.addObserver(log);
-        volunteers.addObserver(log);
-        distributions.addObserver(log);
+        donations.registerObserver(log);
+        events.registerObserver(log);
+        volunteers.registerObserver(log);
+        distributions.registerObserver(log);
 
         donations.recordDonation("Online", (Donor) sara, 500);
         Event gala = events.createEvent("Fundraiser", "Gala", LocalDateTime.now().plusDays(1), "Hall");
@@ -130,7 +130,7 @@ class ActivityLogServiceTest {
     void tellsItsObserversAboutEachAction() {
         List<String> seen = new ArrayList<>();
         Observer dashboard = (source, change) -> seen.add(change.getType());
-        log.addObserver(dashboard);
+        log.registerObserver(dashboard);
         people.register("Donor", "Sara", "sara@mail.com", "", "pass");
         assertEquals(List.of("ACTIVITY_RECORDED"), seen);
     }
@@ -140,7 +140,7 @@ class ActivityLogServiceTest {
         Volunteer ali = (Volunteer) people.register("Volunteer", "Ali", "ali@mail.com", "", "pass");
         Event gala = new EventService().createEvent("Fundraiser", "Gala", LocalDateTime.now().plusDays(1), "Hall");
         VolunteerService volunteers = new VolunteerService();
-        volunteers.addObserver(log);
+        volunteers.registerObserver(log);
         Assignment a = volunteers.assign(ali, gala, "Helper");
         volunteers.logHours(a, 4);
         volunteers.generateCertificate(ali);

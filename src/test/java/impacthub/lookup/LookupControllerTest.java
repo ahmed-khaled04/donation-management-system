@@ -177,7 +177,7 @@ class LookupControllerTest {
     @Test
     void successfulChangesAreAnnouncedAndRefusedOnesAreNot() {
         List<String> announced = new ArrayList<>();
-        controller.addObserver((source, change) -> announced.add(change.getDescription()));
+        controller.registerObserver((source, change) -> announced.add(change.getDescription()));
 
         controller.createItem("Skill", "Driving");
         int id = skills.findAll().get(0).getId();
