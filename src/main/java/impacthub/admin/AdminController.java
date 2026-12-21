@@ -41,6 +41,15 @@ public class AdminController {
         }
     }
 
+    public void closeEvent(int eventId) {
+        try {
+            view.showMessage(facade.closeEvent(eventId));
+            loadOverview();
+        } catch (IllegalArgumentException e) {
+            view.showMessage(e.getMessage());
+        }
+    }
+
     public void generateReport(String kind, int targetId, int year) {
         try {
             view.showReport(facade.generateReport(kind, targetId, year));

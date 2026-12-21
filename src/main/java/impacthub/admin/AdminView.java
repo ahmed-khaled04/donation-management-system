@@ -61,7 +61,18 @@ public class AdminView implements View {
         overview.setPrefRowCount(16);
         Button refresh = new Button("Refresh");
         refresh.setOnAction(e -> controller.loadOverview());
-        return new Tab("Overview", new VBox(8, refresh, overview));
+        TextField eventId = new TextField();
+        eventId.setPromptText("event id");
+        Button close = new Button("Close event");
+        close.setOnAction(e -> {
+            try {
+                controller.closeEvent(Integer.parseInt(eventId.getText().trim()));
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter a number for the event id.");
+            }
+        });
+        Label hint = new Label("A past event is completed, a future one is cancelled.");
+        return new Tab("Overview", new VBox(8, refresh, overview, new HBox(8, eventId, close), hint));
     }
 
     private Tab usersTab() {
