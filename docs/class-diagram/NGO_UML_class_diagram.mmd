@@ -10,7 +10,7 @@ direction TB
     %% ===================== OBSERVER PATTERN =====================
     namespace Observer_Pattern {
         class Subject {
-            +addObserver(o: Observer) void
+            +registerObserver(o: Observer) void
             +removeObserver(o: Observer) void
             +notifyObservers(change: ChangeEvent) void
         }
@@ -20,25 +20,30 @@ direction TB
         }
 
         class ReceiptObserver {
+            -subject: Subject
             +update(source: Subject, change: ChangeEvent) void
         }
 
         class ThankYouObserver {
+            -subject: Subject
             -notificationService: NotificationService
             +update(source: Subject, change: ChangeEvent) void
         }
 
         class StatsObserver {
+            -subject: Subject
             -totalRaised: double
             +update(source: Subject, change: ChangeEvent) void
         }
 
         class AttendeeNotificationObserver {
+            -subject: Subject
             -notificationService: NotificationService
             +update(source: Subject, change: ChangeEvent) void
         }
 
         class StockObserver {
+            -subject: Subject
             +update(source: Subject, change: ChangeEvent) void
         }
 
@@ -93,6 +98,26 @@ direction TB
             -createdAt: DateTime
         }
 
+        %% ---------- ADAPTER (Phase 2) ----------
+        class EmailAdapter {
+            -client: SmtpMailClient
+            +send(to: Person, msg: Message) boolean
+        }
+
+        class SmsAdapter {
+            -client: SmsGatewayClient
+            +send(to: Person, msg: Message) boolean
+        }
+
+        class SmtpMailClient {
+            +connect(host: String, port: int, user: String) void
+            +sendMail(address: String, subject: String, htmlBody: String) void
+        }
+
+        class SmsGatewayClient {
+            +sendText(phoneNumber: String, text: String) int
+        }
+
     }
 
     %% ===================== PEOPLE =====================
@@ -105,6 +130,24 @@ direction TB
             -socialHandle: String
             -preferredChannel: Channel
             -passwordHash: String
+            +getRole() Role*
+        }
+
+        class Admin {
+            +getRole() Role
+        }
+
+        class Staff {
+            -position: String
+            +getRole() Role
+        }
+
+        class Role {
+            ADMIN
+            STAFF
+            DONOR
+            VOLUNTEER
+            BENEFICIARY
         }
 
         class Donor {
@@ -143,14 +186,16 @@ direction TB
             +logout() void
             +isLoggedIn() boolean
             +getCurrentUser() Person
+            +hasRole(r: Role) boolean
         }
 
     }
 
     %% ===================== DONATIONS (Factory + Decorator) =====================
-    namespace Donations_Factory_Decorator {
+    namespace Donations_FactoryMethod_Decorator {
         class DonationService {
             -observers: List~Observer~
+            -factories: Map~String, DonationFactory~
             +recordDonation(type: String, donor: Donor, amount: double) Donation
             +getDonationsByDonor(donor: Donor) List~Donation~
             +generateTaxStatement(donor: Donor, year: int) String
@@ -159,7 +204,20 @@ direction TB
         }
 
         class DonationFactory {
-            +create(type: String, donor: Donor, amount: double) Donation$
+            +makeDonation(donor: Donor, amount: double) Donation
+            #createDonation(donor: Donor, amount: double) Donation*
+        }
+
+        class OnlineDonationFactory {
+            #createDonation(donor: Donor, amount: double) Donation
+        }
+
+        class CheckDonationFactory {
+            #createDonation(donor: Donor, amount: double) Donation
+        }
+
+        class InKindDonationFactory {
+            #createDonation(donor: Donor, amount: double) Donation
         }
 
         class Donation {
@@ -215,9 +273,10 @@ direction TB
     }
 
     %% ===================== EVENTS (Factory + Decorator) =====================
-    namespace Events_Factory_Decorator {
+    namespace Events_FactoryMethod_Decorator_State {
         class EventService {
             -observers: List~Observer~
+            -factories: Map~String, EventFactory~
             +createEvent(type: String, name: String, date: DateTime, venue: String) Event
             +changeDate(event: Event, newDate: DateTime) void
             +changeVenue(event: Event, newVenue: String) void
@@ -226,10 +285,26 @@ direction TB
             +sellTicket(event: Event, person: Person, extras: List~String~) Ticket
             +sendReminders(event: Event) void
             +getTicketsByEvent(event: Event) List~Ticket~
+            +startEvent(event: Event) void
+            +completeEvent(event: Event) void
+            +cancelEvent(event: Event) void
         }
 
         class EventFactory {
-            +create(type: String, name: String, date: DateTime, venue: String) Event$
+            +makeEvent(name: String, date: DateTime, venue: String) Event
+            #createEvent(name: String, date: DateTime, venue: String) Event*
+        }
+
+        class FundraiserFactory {
+            #createEvent(name: String, date: DateTime, venue: String) Event
+        }
+
+        class WorkshopFactory {
+            #createEvent(name: String, date: DateTime, venue: String) Event
+        }
+
+        class OutreachFactory {
+            #createEvent(name: String, date: DateTime, venue: String) Event
         }
 
         class Event {
@@ -238,14 +313,29 @@ direction TB
             -date: DateTime
             -venue: String
             -status: EventStatus
+            -plannedState: EventState
+            -ongoingState: EventState
+            -completedState: EventState
+            -cancelledState: EventState
+            -state: EventState
             -attendees: List~Person~
             -attended: List~Person~
             +getType() String
             +register(p: Person) void
+            +sellTicket(p: Person) void
             +markAttendance(p: Person) void
             +updateDate(newDate: DateTime) void
             +updateVenue(newVenue: String) void
-            +setStatus(s: EventStatus) void
+            +start() void
+            +complete() void
+            +cancel() void
+            +isFull() boolean
+            +getStatus() EventStatus
+            +setState(s: EventState) void
+            +getPlannedState() EventState
+            +getOngoingState() EventState
+            +getCompletedState() EventState
+            +getCancelledState() EventState
         }
 
         class Fundraiser {
@@ -257,6 +347,7 @@ direction TB
             -capacity: int
             -trainer: String
             +getType() String
+            +isFull() boolean
         }
 
         class Outreach {
@@ -309,6 +400,66 @@ direction TB
             CANCELLED
         }
 
+        %% ---------- STATE (Phase 2) ----------
+        class EventState {
+            +register(p: Person) void
+            +sellTicket(p: Person) void
+            +changeDate(newDate: DateTime) void
+            +markAttendance(p: Person) void
+            +start() void
+            +complete() void
+            +cancel() void
+            +getStatus() EventStatus
+        }
+
+        class PlannedState {
+            -event: Event
+            +register(p: Person) void
+            +sellTicket(p: Person) void
+            +changeDate(newDate: DateTime) void
+            +markAttendance(p: Person) void
+            +start() void
+            +complete() void
+            +cancel() void
+            +getStatus() EventStatus
+        }
+
+        class OngoingState {
+            -event: Event
+            +register(p: Person) void
+            +sellTicket(p: Person) void
+            +changeDate(newDate: DateTime) void
+            +markAttendance(p: Person) void
+            +start() void
+            +complete() void
+            +cancel() void
+            +getStatus() EventStatus
+        }
+
+        class CompletedState {
+            -event: Event
+            +register(p: Person) void
+            +sellTicket(p: Person) void
+            +changeDate(newDate: DateTime) void
+            +markAttendance(p: Person) void
+            +start() void
+            +complete() void
+            +cancel() void
+            +getStatus() EventStatus
+        }
+
+        class CancelledState {
+            -event: Event
+            +register(p: Person) void
+            +sellTicket(p: Person) void
+            +changeDate(newDate: DateTime) void
+            +markAttendance(p: Person) void
+            +start() void
+            +complete() void
+            +cancel() void
+            +getStatus() EventStatus
+        }
+
     }
 
     %% ===================== BENEFICIARIES (Strategy) =====================
@@ -318,6 +469,7 @@ direction TB
             +recordDistribution(b: Beneficiary, r: Resource, quantity: int) Distribution
             +getDistributionsByBeneficiary(b: Beneficiary) List~Distribution~
             +evaluateImpact(programType: String) ImpactReport
+            +cancelDistribution(d: Distribution) void
         }
 
         class Distribution {
@@ -378,6 +530,8 @@ direction TB
             +findBySkill(skill: Skill) List~Volunteer~
             +getAssignmentsByEvent(e: Event) List~Assignment~
             +generateCertificate(v: Volunteer) VolunteerCertificate
+            +unassign(a: Assignment) void
+            +removeHours(a: Assignment, hours: double) void
         }
 
         class Assignment {
@@ -451,13 +605,20 @@ direction TB
         class LookupView {
             +showTable(items: List) void
             +showItemForm() void
-            +addObserver(o: Observer) void
+            +registerObserver(o: Observer) void
         }
 
         class DashboardView {
             +showAccount(user: Person) void
             +showActivity(entries: List~ActivityEntry~) void
             +closeOtherWindows() void
+        }
+
+        class AdminView {
+            +showOverview(o: AdminOverview) void
+            +showUsers(list: List~Person~) void
+            +showHistory(list: List~Command~) void
+            +showReport(text: String) void
         }
 
     }
@@ -471,25 +632,45 @@ direction TB
         }
 
         class EventController {
+            -invoker: CommandInvoker
             +loadEvents() void
             +createEvent(type: String, name: String, date: DateTime, venue: String) void
             +changeDate(eventId: int, newDate: DateTime) void
             +registerAttendee(eventId: int, personId: int) void
             +sellTicket(eventId: int, personId: int, extras: List~String~) void
             +loadTickets(eventId: int) void
+            +changeStatus(eventId: int, action: String) void
+            +undo() void
         }
 
         class BeneficiaryController {
+            -invoker: CommandInvoker
             +loadBeneficiaries() void
             +recordDistribution(beneficiaryId: int, resourceId: int, quantity: int) void
             +showImpact(programType: String) void
+            +undo() void
         }
 
         class VolunteerController {
+            -invoker: CommandInvoker
             +loadVolunteers() void
             +assign(volunteerId: int, eventId: int, role: String) void
             +logHours(assignmentId: int, hours: double) void
             +issueCertificate(volunteerId: int) void
+            +assignTeam(volunteerIds: List~int~, eventId: int, role: String) void
+            +undo() void
+        }
+
+        class AdminController {
+            -facade: ImpactHubFacade
+            -invoker: CommandInvoker
+            +loadOverview() void
+            +loadUsers(role: Role) void
+            +createStaff(name: String, email: String, phone: String, password: String) void
+            +deleteUser(id: int) void
+            +undoLast() void
+            +redoLast() void
+            +generateReport(kind: String, targetId: int, year: int) void
         }
 
         class PersonController {
@@ -567,6 +748,176 @@ direction TB
 
     }
 
+    %% ===================== COMMAND (Phase 2) =====================
+    namespace Commands_Command {
+        class Command {
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+        class CommandInvoker {
+            -command: Command
+            -undoStack: Deque~Command~
+            -redoStack: Deque~Command~
+            +setCommand(c: Command) void
+            +executeCommand() void
+            +undoButtonWasPushed() void
+            +redoButtonWasPushed() void
+            +getHistory() List~Command~
+        }
+
+        class NoCommand {
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+        class MacroCommand {
+            -commands: List~Command~
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+        class ChangeEventDateCommand {
+            -receiver: EventService
+            -event: Event
+            -newDate: DateTime
+            -oldDate: DateTime
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+        class AssignVolunteerCommand {
+            -receiver: VolunteerService
+            -volunteer: Volunteer
+            -event: Event
+            -role: String
+            -assignment: Assignment
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+        class LogHoursCommand {
+            -receiver: VolunteerService
+            -assignment: Assignment
+            -hours: double
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+        class RecordDistributionCommand {
+            -receiver: DistributionService
+            -beneficiary: Beneficiary
+            -resource: Resource
+            -quantity: int
+            -distribution: Distribution
+            +execute() void
+            +undo() void
+            +getDescription() String
+        }
+
+    }
+
+    %% ===================== TEMPLATE METHOD (Phase 2) =====================
+    namespace Reports_TemplateMethod {
+        class ReportGenerator {
+            +generate() String
+            #header() String
+            #footer() String
+            #includeSignature() boolean
+            #getTitle() String*
+            #collectData() void*
+            #formatBody() String*
+        }
+
+        class TaxStatementReport {
+            -donor: Donor
+            -year: int
+            -donations: List~Donation~
+            -total: double
+            #getTitle() String
+            #collectData() void
+            #formatBody() String
+            #includeSignature() boolean
+        }
+
+        class VolunteerHoursReport {
+            -volunteer: Volunteer
+            -assignments: List~Assignment~
+            -totalHours: double
+            #getTitle() String
+            #collectData() void
+            #formatBody() String
+        }
+
+        class EventAttendanceReport {
+            -event: Event
+            -tickets: List~Ticket~
+            -attendanceRate: double
+            #getTitle() String
+            #collectData() void
+            #formatBody() String
+        }
+
+        class ImpactSummaryReport {
+            -programType: String
+            -impact: ImpactReport
+            #getTitle() String
+            #collectData() void
+            #formatBody() String
+        }
+
+    }
+
+    %% ===================== PROXY (Phase 2) =====================
+    namespace Security_Proxy {
+        class ProtectedViewProxy {
+            -realView: View
+            -creator: Supplier~View~
+            -session: Session
+            -allowed: Set~Role~
+            +show() void
+            +showMessage(msg: String) void
+            -canOpen() boolean
+        }
+
+    }
+
+    %% ===================== FACADE + ADMIN (Phase 2) =====================
+    namespace Admin_Facade {
+        class ImpactHubFacade {
+            -people: PersonService
+            -donations: DonationService
+            -events: EventService
+            -volunteers: VolunteerService
+            -distributions: DistributionService
+            +getOverview() AdminOverview
+            +bookEvent(personId: int, eventId: int, extras: List~String~) Ticket
+            +closeEvent(eventId: int) String
+            +generateReport(kind: String, targetId: int, year: int) String
+            +listUsers(role: Role) List~Person~
+            +createStaffAccount(name: String, email: String, phone: String, password: String) Person
+            +deleteUser(id: int) boolean
+        }
+
+        class AdminOverview {
+            -totalRaised: double
+            -donationCount: int
+            -upcomingEvents: int
+            -volunteerHours: double
+            -usersByRole: Map~Role, Integer~
+            -lowStock: List~Resource~
+        }
+
+    }
+
+    note for ReportGenerator "Template Method: generate() is the final template method; header() and footer() are final concrete steps; includeSignature() is a hook; the italic methods are abstract steps"
+
     %% ===================== STEREOTYPES =====================
     <<Interface>> Subject
     <<Interface>> Observer
@@ -577,12 +928,25 @@ direction TB
     <<Interface>> Receipt
     <<Abstract>> ReceiptDecorator
     <<Abstract>> Event
+    <<Abstract>> DonationFactory
+    <<Abstract>> EventFactory
     <<Interface>> Ticket
     <<Abstract>> TicketDecorator
     <<enumeration>> EventStatus
     <<Interface>> ImpactEvaluationStrategy
     <<Interface>> View
     <<Singleton>> DatabaseManager
+    <<enumeration>> Role
+    <<Interface>> EventState
+    <<Adapter>> EmailAdapter
+    <<Adapter>> SmsAdapter
+    <<External>> SmtpMailClient
+    <<External>> SmsGatewayClient
+    <<Interface>> Command
+    <<Invoker>> CommandInvoker
+    <<Abstract>> ReportGenerator
+    <<Proxy>> ProtectedViewProxy
+    <<Facade>> ImpactHubFacade
 
     %% ===================== MODULE COLOURS =====================
     %% Observer_Pattern
@@ -612,6 +976,9 @@ direction TB
     %% Donations_Factory_Decorator
     style DonationService fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
     style DonationFactory fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
+    style OnlineDonationFactory fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
+    style CheckDonationFactory fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
+    style InKindDonationFactory fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
     style Donation fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
     style OnlineDonation fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
     style CheckDonation fill:#FFFDE7,stroke:#F9A825,stroke-width:2px,color:#4A3B00
@@ -624,6 +991,9 @@ direction TB
     %% Events_Factory_Decorator
     style EventService fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
     style EventFactory fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style FundraiserFactory fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style WorkshopFactory fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style OutreachFactory fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
     style Event fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
     style Fundraiser fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
     style Workshop fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
@@ -676,6 +1046,41 @@ direction TB
     style ActivityEntry fill:#F6F9E4,stroke:#7C8B2F,stroke-width:2px,color:#3A4212
     %% Validation_Rules
     style Validation fill:#ECEEFD,stroke:#4C56A8,stroke-width:2px,color:#1E2350
+    %% Phase 2 additions inside existing modules
+    style EmailAdapter fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#560027
+    style SmsAdapter fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#560027
+    style SmtpMailClient fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#560027
+    style SmsGatewayClient fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#560027
+    style Admin fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B3D1E
+    style Staff fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B3D1E
+    style Role fill:#E8F5E9,stroke:#2E7D32,stroke-width:2px,color:#1B3D1E
+    style EventState fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style PlannedState fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style OngoingState fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style CompletedState fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style CancelledState fill:#E8EAF6,stroke:#3949AB,stroke-width:2px,color:#1A1F4D
+    style AdminView fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#00363A
+    style AdminController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
+    %% Commands_Command
+    style Command fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style CommandInvoker fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style ChangeEventDateCommand fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style AssignVolunteerCommand fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style LogHoursCommand fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style RecordDistributionCommand fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style NoCommand fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    style MacroCommand fill:#FBE9E7,stroke:#D84315,stroke-width:2px,color:#4A1405
+    %% Reports_TemplateMethod
+    style ReportGenerator fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#38004D
+    style TaxStatementReport fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#38004D
+    style VolunteerHoursReport fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#38004D
+    style EventAttendanceReport fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#38004D
+    style ImpactSummaryReport fill:#F3E5F5,stroke:#7B1FA2,stroke-width:2px,color:#38004D
+    %% Security_Proxy
+    style ProtectedViewProxy fill:#FFEBEE,stroke:#C62828,stroke-width:2px,color:#4A0A0A
+    %% Admin_Facade
+    style ImpactHubFacade fill:#E1F5FE,stroke:#0277BD,stroke-width:2px,color:#01304D
+    style AdminOverview fill:#E1F5FE,stroke:#0277BD,stroke-width:2px,color:#01304D
 
     %% ----- relationships: OBSERVER PATTERN -----
     Subject "1" o-- "0..*" Observer : observers
@@ -707,7 +1112,7 @@ direction TB
     Donation <|-- CheckDonation
     Donation <|-- InKindDonation
     DonationFactory ..> Donation : creates
-    DonationService ..> DonationFactory
+    DonationService --> DonationFactory : factories
     Receipt <|.. BasicReceipt
     Receipt <|.. ReceiptDecorator
     ReceiptDecorator o--> Receipt : wrapped
@@ -716,9 +1121,12 @@ direction TB
     BasicReceipt --> Donation : donation
     DonationService ..> Receipt : builds
     DonationService ..> Donation : records
-    DonationFactory ..> OnlineDonation : creates
-    DonationFactory ..> CheckDonation : creates
-    DonationFactory ..> InKindDonation : creates
+    DonationFactory <|-- OnlineDonationFactory
+    DonationFactory <|-- CheckDonationFactory
+    DonationFactory <|-- InKindDonationFactory
+    OnlineDonationFactory ..> OnlineDonation : creates
+    CheckDonationFactory ..> CheckDonation : creates
+    InKindDonationFactory ..> InKindDonation : creates
     DonationService ..> BasicReceipt : wraps
     DonationService ..> TaxInfoDecorator : adds
     DonationService ..> ThankYouNoteDecorator : adds
@@ -728,7 +1136,7 @@ direction TB
     Event <|-- Workshop
     Event <|-- Outreach
     EventFactory ..> Event : creates
-    EventService ..> EventFactory
+    EventService --> EventFactory : factories
     Ticket <|.. BasicTicket
     Ticket <|.. TicketDecorator
     TicketDecorator o--> Ticket : wrapped
@@ -737,9 +1145,12 @@ direction TB
     BasicTicket --> Event : event
     EventService ..> Ticket : builds
     Event --> EventStatus : status
-    EventFactory ..> Fundraiser : creates
-    EventFactory ..> Workshop : creates
-    EventFactory ..> Outreach : creates
+    EventFactory <|-- FundraiserFactory
+    EventFactory <|-- WorkshopFactory
+    EventFactory <|-- OutreachFactory
+    FundraiserFactory ..> Fundraiser : creates
+    WorkshopFactory ..> Workshop : creates
+    OutreachFactory ..> Outreach : creates
     EventService ..> BasicTicket : wraps
     EventService ..> VipDecorator : adds
     EventService ..> MealDecorator : adds
@@ -801,11 +1212,11 @@ direction TB
     Subject <|.. DonationService
     Subject <|.. EventService
     Subject <|.. DistributionService
-    ReceiptObserver ..> DonationService : observes
-    ThankYouObserver ..> DonationService : observes
-    StatsObserver ..> DonationService : observes
-    AttendeeNotificationObserver ..> EventService : observes
-    StockObserver ..> DistributionService : observes
+    ReceiptObserver --> DonationService : subject
+    ThankYouObserver --> DonationService : subject
+    StatsObserver --> DonationService : subject
+    AttendeeNotificationObserver --> EventService : subject
+    StockObserver --> DistributionService : subject
     ThankYouObserver --> NotificationService : thank you
     AttendeeNotificationObserver --> NotificationService : updates
     Person --> Channel : preferredChannel
@@ -814,7 +1225,7 @@ direction TB
     BasicTicket --> Person : holder
     Beneficiary "1" *-- "0..*" Need : needs
     Distribution --> Beneficiary : beneficiary
-    Volunteer --> Skill : skills
+    Volunteer "1" o-- "0..*" Skill : skills
     Assignment --> Volunteer : volunteer
     Assignment --> Event : event
     DonationService ..> GenericDAO : stores data
@@ -887,3 +1298,87 @@ direction TB
     LookupController ..> Resource : renames category
     LookupController ..> Need : renames category
     DistributionService ..> ResourceCategory : finds program
+
+    %% ===================== PHASE 2 RELATIONSHIPS =====================
+
+    %% ----- STATE: Event delegates to its current EventState -----
+    Event "1" *-- "4" EventState : creates its states
+    Event --> EventState : state (current)
+    EventState <|.. PlannedState
+    EventState <|.. OngoingState
+    EventState <|.. CompletedState
+    EventState <|.. CancelledState
+    EventState ..> EventStatus : getStatus()
+    PlannedState --> Event : event
+    OngoingState --> Event : event
+    CompletedState --> Event : event
+    CancelledState --> Event : event
+
+    %% ----- ADAPTER: provider APIs behind NotificationStrategy -----
+    NotificationStrategy <|.. EmailAdapter
+    NotificationStrategy <|.. SmsAdapter
+    EmailAdapter --> SmtpMailClient : adaptee
+    SmsAdapter --> SmsGatewayClient : adaptee
+
+    %% ----- PROXY: role check before a window is created -----
+    Person <|-- Admin
+    Person <|-- Staff
+    Person ..> Role : getRole()
+    Session ..> Role : hasRole()
+    View <|.. ProtectedViewProxy
+    ProtectedViewProxy o--> View : realView
+    ProtectedViewProxy --> Session : checks role
+    ProtectedViewProxy ..> Role : allowed
+    DashboardController ..> ProtectedViewProxy : opens through
+
+    %% ----- COMMAND: undoable staff actions -----
+    Command <|.. ChangeEventDateCommand
+    Command <|.. AssignVolunteerCommand
+    Command <|.. LogHoursCommand
+    Command <|.. RecordDistributionCommand
+    Command <|.. NoCommand
+    Command <|.. MacroCommand
+    MacroCommand "1" o-- "1..*" Command : commands
+    CommandInvoker "1" o-- "0..*" Command : command / undo stack
+    ChangeEventDateCommand --> EventService : receiver
+    AssignVolunteerCommand --> VolunteerService : receiver
+    LogHoursCommand --> VolunteerService : receiver
+    RecordDistributionCommand --> DistributionService : receiver
+    EventController --> CommandInvoker : invoker
+    VolunteerController --> CommandInvoker : invoker
+    BeneficiaryController --> CommandInvoker : invoker
+    AdminController --> CommandInvoker : invoker
+    EventController ..> ChangeEventDateCommand : creates
+    VolunteerController ..> AssignVolunteerCommand : creates
+    VolunteerController ..> LogHoursCommand : creates
+    VolunteerController ..> MacroCommand : creates
+    BeneficiaryController ..> RecordDistributionCommand : creates
+
+    %% ----- TEMPLATE METHOD: shared report skeleton -----
+    ReportGenerator <|-- TaxStatementReport
+    ReportGenerator <|-- VolunteerHoursReport
+    ReportGenerator <|-- EventAttendanceReport
+    ReportGenerator <|-- ImpactSummaryReport
+    TaxStatementReport --> Donor : donor
+    TaxStatementReport ..> Donation : totals
+    VolunteerHoursReport --> Volunteer : volunteer
+    VolunteerHoursReport ..> Assignment : totals
+    EventAttendanceReport --> Event : event
+    EventAttendanceReport ..> Ticket : counts
+    ImpactSummaryReport --> ImpactReport : impact
+    DonationService ..> TaxStatementReport : builds
+
+    %% ----- FACADE + ADMIN PAGES -----
+    ImpactHubFacade --> PersonService
+    ImpactHubFacade --> DonationService
+    ImpactHubFacade --> EventService
+    ImpactHubFacade --> VolunteerService
+    ImpactHubFacade --> DistributionService
+    ImpactHubFacade ..> AdminOverview : creates
+    ImpactHubFacade ..> ReportGenerator : generates
+    View <|.. AdminView
+    AdminView "1" -- "1" AdminController
+    AdminController --> ImpactHubFacade : facade
+    AdminView ..> AdminOverview : shows
+    AdminOverview ..> Role : counts by
+    AdminOverview ..> Resource : low stock

@@ -1,0 +1,52 @@
+digraph G {
+  graph [layout=dot, rankdir=LR, splines=true, overlap=false, compound=true, newrank=true,
+         nodesep=0.45, ranksep=1.1, remincross=true, mclimit=4, pad=0.5, bgcolor="#fcfbf8", fontname="Helvetica,sans-Serif",
+         labelloc=t, labeljust=l, style="rounded,filled", penwidth=2,
+         label=<<FONT POINT-SIZE="30" COLOR="#263147"><B>UML Class Diagram</B></FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="17" COLOR="#6a7489">Proxy pattern - View is the subject, each window the real subject, ProtectedViewProxy the proxy</FONT><BR ALIGN="LEFT"/> <BR ALIGN="LEFT"/>>];
+  node [shape=plain, fontname="Helvetica,sans-Serif", fontsize=11];
+  edge [fontname="Helvetica,sans-Serif", fontsize=10, fontcolor="#4a5468", penwidth=1.7, arrowsize=1.2];
+  subgraph cluster_PEOPLE {
+    label=<<FONT POINT-SIZE="15" COLOR="#54675b"><B>PEOPLE | ROLES</B></FONT>>; fillcolor="#e7f7ed"; color="#bce6cb"; margin=14;
+    Person [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><FONT POINT-SIZE="9" COLOR="#55607a">«abstract»</FONT><BR/><I><B>Person</B></I></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-id: int<BR ALIGN="LEFT"/>-name: String<BR ALIGN="LEFT"/>-email: String<BR ALIGN="LEFT"/>-phone: String<BR ALIGN="LEFT"/>-socialHandle: String<BR ALIGN="LEFT"/>-preferredChannel: Channel<BR ALIGN="LEFT"/>-passwordHash: String<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT"><I>+getRole(): Role</I><BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Admin [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><B>Admin</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+getRole(): Role<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Staff [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><B>Staff</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-position: String<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+getRole(): Role<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Role [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><FONT POINT-SIZE="9" COLOR="#55607a">«enumeration»</FONT><BR/><B>Role</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">ADMIN<BR ALIGN="LEFT"/>STAFF<BR ALIGN="LEFT"/>DONOR<BR ALIGN="LEFT"/>VOLUNTEER<BR ALIGN="LEFT"/>BENEFICIARY<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Donor [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><B>Donor</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-donorType: String<BR ALIGN="LEFT"/>-taxId: String<BR ALIGN="LEFT"/>-totalDonated: double<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Volunteer [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><B>Volunteer</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-skills: List&lt;Skill&gt;<BR ALIGN="LEFT"/>-availability: List&lt;String&gt;<BR ALIGN="LEFT"/>-totalHours: double<BR ALIGN="LEFT"/>-preferences: List&lt;String&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Beneficiary [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><B>Beneficiary</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-address: String<BR ALIGN="LEFT"/>-familySize: int<BR ALIGN="LEFT"/>-needs: List&lt;Need&gt;<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    Session [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#92b39e"><TR><TD BGCOLOR="#bce6cb" STYLE="ROUNDED" CELLPADDING="4"><B>Session</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-observers: List&lt;Observer&gt;<BR ALIGN="LEFT"/>-currentUser: Person<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+login(person: Person): void<BR ALIGN="LEFT"/>+logout(): void<BR ALIGN="LEFT"/>+isLoggedIn(): boolean<BR ALIGN="LEFT"/>+getCurrentUser(): Person<BR ALIGN="LEFT"/>+hasRole(r: Role): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_VIEW {
+    label=<<FONT POINT-SIZE="15" COLOR="#5d6570"><B>VIEW | MVC + ADMIN PAGE</B></FONT>>; fillcolor="#eaf2ff"; color="#cfe2fb"; margin=14;
+    View [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#a1b0c3"><TR><TD BGCOLOR="#cfe2fb" STYLE="ROUNDED" CELLPADDING="4"><FONT POINT-SIZE="9" COLOR="#55607a">«interface»</FONT><BR/><I><B>View</B></I></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+show(): void<BR ALIGN="LEFT"/>+showMessage(msg: String): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    DonationView [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#a1b0c3"><TR><TD BGCOLOR="#cfe2fb" STYLE="ROUNDED" CELLPADDING="4"><B>DonationView</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+showDonationList(list): void<BR ALIGN="LEFT"/>+showReceipt(text): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    LookupView [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#a1b0c3"><TR><TD BGCOLOR="#cfe2fb" STYLE="ROUNDED" CELLPADDING="4"><B>LookupView</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+showTable(items: List): void<BR ALIGN="LEFT"/>+showItemForm(): void<BR ALIGN="LEFT"/>+registerObserver(o: Observer): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    AdminView [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#a1b0c3"><TR><TD BGCOLOR="#cfe2fb" STYLE="ROUNDED" CELLPADDING="4"><B>AdminView</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">+showOverview(o: AdminOverview): void<BR ALIGN="LEFT"/>+showUsers(list: List&lt;Person&gt;): void<BR ALIGN="LEFT"/>+showHistory(list: List&lt;Command&gt;): void<BR ALIGN="LEFT"/>+showReport(text: String): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_CTRL {
+    label=<<FONT POINT-SIZE="15" COLOR="#706154"><B>CONTROLLER | MVC + ADMIN</B></FONT>>; fillcolor="#fff1e5"; color="#fad9bc"; margin=14;
+    DashboardController [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c3a992"><TR><TD BGCOLOR="#fad9bc" STYLE="ROUNDED" CELLPADDING="4"><B>DashboardController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-wasLoggedIn: boolean<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+update(source: Subject, change: ChangeEvent): void<BR ALIGN="LEFT"/>+refresh(): void<BR ALIGN="LEFT"/>+openService(service: Supplier&lt;View&gt;): void<BR ALIGN="LEFT"/>+openAuth(openWindow: Runnable): void<BR ALIGN="LEFT"/>+logout(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  subgraph cluster_PROXY {
+    label=<<FONT POINT-SIZE="15" COLOR="#6f5252"><B>SECURITY | PROXY</B></FONT>>; fillcolor="#fdecec"; color="#f4c4c4"; margin=14;
+    ProtectedViewProxy [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c09494"><TR><TD BGCOLOR="#f4c4c4" STYLE="ROUNDED" CELLPADDING="4"><FONT POINT-SIZE="9" COLOR="#55607a">«proxy»</FONT><BR/><B>ProtectedViewProxy</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-realView: View<BR ALIGN="LEFT"/>-creator: Supplier&lt;View&gt;<BR ALIGN="LEFT"/>-session: Session<BR ALIGN="LEFT"/>-allowed: Set&lt;Role&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+show(): void<BR ALIGN="LEFT"/>+showMessage(msg: String): void<BR ALIGN="LEFT"/>-canOpen(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+  }
+  Person -> Donor [dir="back", arrowtail="empty", color="#36425c"];
+  Person -> Volunteer [dir="back", arrowtail="empty", color="#36425c"];
+  Person -> Beneficiary [dir="back", arrowtail="empty", color="#36425c"];
+  View -> DonationView [dir="back", arrowtail="empty", color="#36425c", style="dashed"];
+  View -> LookupView [dir="back", arrowtail="empty", color="#36425c", style="dashed"];
+  DashboardController -> Session [arrowhead="vee", color="#4d5b78"];
+  Session -> Person [arrowhead="vee", color="#4d5b78", label="currentUser"];
+  DashboardController -> View [arrowhead="vee", color="#6b7690", style="dashed", label="opens"];
+  Person -> Admin [dir="back", arrowtail="empty", color="#36425c"];
+  Person -> Staff [dir="back", arrowtail="empty", color="#36425c"];
+  Person -> Role [arrowhead="vee", color="#6b7690", style="dashed", label="getRole()"];
+  Session -> Role [arrowhead="vee", color="#6b7690", style="dashed", label="hasRole()"];
+  View -> ProtectedViewProxy [dir="back", arrowtail="empty", color="#36425c", style="dashed"];
+  ProtectedViewProxy -> View [dir="both", arrowtail="odiamond", arrowhead="vee", color="#36425c", label="realView"];
+  ProtectedViewProxy -> Session [arrowhead="vee", color="#4d5b78", label="checks role"];
+  ProtectedViewProxy -> Role [arrowhead="vee", color="#6b7690", style="dashed", label="allowed"];
+  DashboardController -> ProtectedViewProxy [arrowhead="vee", color="#6b7690", style="dashed", label="opens through"];
+  View -> AdminView [dir="back", arrowtail="empty", color="#36425c", style="dashed"];
+}

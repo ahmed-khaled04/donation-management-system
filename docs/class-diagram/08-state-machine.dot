@@ -1,0 +1,20 @@
+digraph SM {
+  graph [rankdir=LR, bgcolor="#fcfbf8", pad=0.5, nodesep=0.8, ranksep=1.2, fontname="Helvetica,sans-Serif",
+         labelloc=t, labeljust=l,
+         label=<<FONT POINT-SIZE="30" COLOR="#263147"><B>UML State Machine</B></FONT><BR ALIGN="LEFT"/><FONT POINT-SIZE="17" COLOR="#6a7489">Event lifecycle - each state is one State-pattern class (PlannedState, OngoingState, CompletedState, CancelledState)</FONT><BR ALIGN="LEFT"/> <BR ALIGN="LEFT"/>>];
+  node [shape=box, style="rounded,filled", fillcolor="#fdebef", color="#c09aa2", penwidth=2, fontname="Helvetica,sans-Serif", fontsize=13];
+  edge [fontname="Helvetica,sans-Serif", fontsize=11, color="#4d5b78", fontcolor="#4a5468", penwidth=1.7, arrowhead=vee];
+  start [shape=circle, label="", width=0.3, height=0.3, style=filled, fillcolor="#263147", color="#263147"];
+  end1 [shape=doublecircle, label="", width=0.25, height=0.25, style=filled, fillcolor="#263147", color="#263147"];
+  Planned [label=<<B>Planned</B><BR/><FONT POINT-SIZE="10">register() / sellTicket() (until full)<BR/>changeDate()</FONT>>];
+  Ongoing [label=<<B>Ongoing</B><BR/><FONT POINT-SIZE="10">markAttendance()</FONT>>];
+  Completed [label=<<B>Completed</B><BR/><FONT POINT-SIZE="10">everything refused</FONT>>];
+  Cancelled [label=<<B>Cancelled</B><BR/><FONT POINT-SIZE="10">everything refused</FONT>>];
+  start -> Planned [label="createEvent()"];
+  Planned -> Ongoing [label="start()"];
+  Planned -> Cancelled [label="cancel()"];
+  Ongoing -> Completed [label="complete()"];
+  Ongoing -> Cancelled [label="cancel()"];
+  Completed -> end1;
+  Cancelled -> end1;
+}
