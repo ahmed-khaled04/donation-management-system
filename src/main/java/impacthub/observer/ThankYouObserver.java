@@ -5,10 +5,13 @@ import impacthub.notification.Message;
 import impacthub.notification.NotificationService;
 
 public class ThankYouObserver implements Observer {
+    private final Subject subject;
     private final NotificationService notificationService;
 
-    public ThankYouObserver(NotificationService notificationService) {
+    public ThankYouObserver(Subject subject, NotificationService notificationService) {
+        this.subject = subject;
         this.notificationService = notificationService;
+        subject.registerObserver(this);
     }
 
     @Override

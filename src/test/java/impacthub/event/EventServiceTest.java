@@ -123,7 +123,7 @@ class EventServiceTest {
         List<Integer> notified = new ArrayList<>();
         NotificationService notifications = new NotificationService();
         notifications.setStrategy((to, msg) -> notified.add(to.getId()));
-        service.addObserver(new AttendeeNotificationObserver(notifications));
+        new AttendeeNotificationObserver(service, notifications);
         service.registerAttendee(gala, sara);
         service.registerAttendee(gala, omar);
         people.delete(omar.getId());

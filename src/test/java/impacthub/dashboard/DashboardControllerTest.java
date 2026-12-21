@@ -101,8 +101,8 @@ class DashboardControllerTest {
         people = new PersonService();
         session = new Session();
         ActivityLogService log = new ActivityLogService(session);
-        session.addObserver(log);
-        people.addObserver(log);
+        session.registerObserver(log);
+        people.registerObserver(log);
         dashboard = new CapturingDashboard(session, log);
         controller = new DashboardController(dashboard, session, log);
         authView = new CapturingPeople(people, session);

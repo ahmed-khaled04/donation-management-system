@@ -22,7 +22,7 @@ public class DashboardController implements Observer {
         this.session = session;
         this.activityLog = activityLog;
         // logging in and out are tracked actions too, so this one subscription covers every change
-        activityLog.addObserver(this);
+        activityLog.registerObserver(this);
     }
 
     @Override

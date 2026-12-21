@@ -28,7 +28,7 @@ class DistributionServiceTest {
         TestDb.clear();
         people = new PersonService();
         service = new DistributionService();
-        service.addObserver(new StockObserver());
+        new StockObserver(service);
         resources = new GenericDAO<>(Resource.class);
         categories = new GenericDAO<>(ResourceCategory.class);
         food = new ResourceCategory("Food");
