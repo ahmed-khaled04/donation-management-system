@@ -1,6 +1,7 @@
 package impacthub.admin;
 
 import impacthub.beneficiary.Resource;
+import impacthub.people.Role;
 
 import java.util.List;
 import java.util.Map;
@@ -11,12 +12,11 @@ public class AdminOverview {
     private final int donationCount;
     private final int upcomingEvents;
     private final double volunteerHours;
-    // keyed by person type until the Role enum is added (Phase 2, proxy + roles)
-    private final Map<String, Integer> usersByRole;
+    private final Map<Role, Integer> usersByRole;
     private final List<Resource> lowStock;
 
     public AdminOverview(double totalRaised, int donationCount, int upcomingEvents, double volunteerHours,
-                         Map<String, Integer> usersByRole, List<Resource> lowStock) {
+                         Map<Role, Integer> usersByRole, List<Resource> lowStock) {
         this.totalRaised = totalRaised;
         this.donationCount = donationCount;
         this.upcomingEvents = upcomingEvents;
@@ -41,7 +41,7 @@ public class AdminOverview {
         return volunteerHours;
     }
 
-    public Map<String, Integer> getUsersByRole() {
+    public Map<Role, Integer> getUsersByRole() {
         return usersByRole;
     }
 

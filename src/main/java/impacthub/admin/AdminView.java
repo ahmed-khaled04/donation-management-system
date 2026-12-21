@@ -3,11 +3,13 @@ package impacthub.admin;
 import impacthub.View;
 import impacthub.beneficiary.Resource;
 import impacthub.people.Person;
+import impacthub.people.Role;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
 import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.ListView;
+import javafx.scene.control.PasswordField;
 import javafx.scene.control.Tab;
 import javafx.scene.control.TabPane;
 import javafx.scene.control.TextArea;
@@ -22,8 +24,6 @@ import java.util.Map;
 
 /** Admin page: an overview of every module, user management and reports, one tab each. */
 public class AdminView implements View {
-    private static final String ALL = "All";
-
     private final AdminController controller;
 
     // created in show(), so the view can be built (and tested) without starting JavaFX
@@ -65,10 +65,12 @@ public class AdminView implements View {
     }
 
     private Tab usersTab() {
-        ComboBox<String> type = new ComboBox<>();
-        type.getItems().addAll(ALL, "Donor", "Volunteer", "Beneficiary");
-        type.setValue(ALL);
-        type.setOnAction(e -> controller.loadUsers(ALL.equals(type.getValue()) ? null : type.getValue()));
+        // the empty first entry means every role
+        ComboBox<Role> role = new ComboBox<>();
+        role.getItems().add(null);
+        role.getItems().addAll(Role.values());
+        role.setPromptText("All roles");
+        role.setOnAction(e -> controller.loadUsers(role.getValue()));
 
         users = new ListView<>();
         users.setPlaceholder(new Label("No users."));
@@ -78,12 +80,28 @@ public class AdminView implements View {
         delete.setOnAction(e -> {
             try {
                 controller.deleteUser(Integer.parseInt(userId.getText().trim()));
-                controller.loadUsers(ALL.equals(type.getValue()) ? null : type.getValue());
+                controller.loadUsers(role.getValue());
             } catch (NumberFormatException ex) {
                 showMessage("Please enter a number for the user id.");
             }
         });
-        return new Tab("Users", new VBox(8, new HBox(8, new Label("Show"), type), users, new HBox(8, userId, delete)));
+
+        TextField name = new TextField();
+        name.setPromptText("name");
+        TextField email = new TextField();
+        email.setPromptText("e-mail");
+        TextField phone = new TextField();
+        phone.setPromptText("phone");
+        PasswordField password = new PasswordField();
+        password.setPromptText("password");
+        Button createStaff = new Button("Create staff account");
+        createStaff.setOnAction(e -> {
+            controller.createStaff(name.getText(), email.getText(), phone.getText(), password.getText());
+            password.clear();
+            controller.loadUsers(role.getValue());
+        });
+        return new Tab("Users", new VBox(8, new HBox(8, new Label("Show"), role), users, new HBox(8, userId, delete),
+                new Label("New staff account"), new HBox(8, name, email), new HBox(8, phone, password, createStaff)));
     }
 
     private Tab reportsTab() {
@@ -118,7 +136,7 @@ public class AdminView implements View {
                 .append(o.getDonationCount()).append(" donation(s)\n")
                 .append("Upcoming events: ").append(o.getUpcomingEvents()).append('\n')
                 .append("Volunteer hours: ").append(o.getVolunteerHours()).append("\n\nUsers\n");
-        for (Map.Entry<String, Integer> entry : o.getUsersByRole().entrySet()) {
+        for (Map.Entry<Role, Integer> entry : o.getUsersByRole().entrySet()) {
             text.append("  ").append(entry.getKey()).append(": ").append(entry.getValue()).append('\n');
         }
         text.append("\nLow stock (under ").append(ImpactHubFacade.LOW_STOCK_LIMIT).append(" units)\n");
@@ -134,7 +152,7 @@ public class AdminView implements View {
 
     public void showUsers(List<Person> list) {
         users.getItems().setAll(list.stream()
-                .map(p -> "#" + p.getId() + "  " + p.getName() + "  |  " + p.getClass().getSimpleName()
+                .map(p -> "#" + p.getId() + "  " + p.getName() + "  |  " + p.getRole()
                         + "  |  " + p.getEmail())
                 .toList());
     }
