@@ -14,6 +14,8 @@ import impacthub.people.PersonService;
 import impacthub.people.Role;
 import impacthub.people.Volunteer;
 import impacthub.persistence.GenericDAO;
+import impacthub.report.ReportGenerator;
+import impacthub.report.TaxStatementReport;
 import impacthub.volunteer.VolunteerService;
 
 import java.time.LocalDateTime;
@@ -103,13 +105,17 @@ public class ImpactHubFacade {
         return "Completed " + event.getName() + ".";
     }
 
-    /** kind "TAX": the tax statement of donor targetId for the given year. */
+    /** kind "TAX": the tax statement of donor targetId for the given year. Every report is a ReportGenerator. */
     public String generateReport(String kind, int targetId, int year) {
+        return createReport(kind, targetId, year).generate();
+    }
+
+    private ReportGenerator createReport(String kind, int targetId, int year) {
         if ("TAX".equals(kind)) {
             if (!(people.findById(targetId) instanceof Donor donor)) {
                 throw new IllegalArgumentException("No donor with id " + targetId + ".");
             }
-            return donations.generateTaxStatement(donor, year);
+            return new TaxStatementReport(donations, donor, year);
         }
         throw new IllegalArgumentException("Unknown report: " + kind + ".");
     }

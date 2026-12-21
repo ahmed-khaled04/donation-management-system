@@ -141,8 +141,11 @@ class ImpactHubFacadeTest {
 
         String report = facade.generateReport("TAX", sara.getId(), Year.now().getValue());
 
+        assertTrue(report.startsWith("=== Tax statement " + Year.now().getValue() + " ==="));
         assertTrue(report.contains("Sara"));
-        assertTrue(report.contains("250"));
+        assertTrue(report.contains("Total: 250.0 EGP"));
+        assertTrue(report.contains("Signed:"), "the tax report overrides the signature hook");
+        assertTrue(report.endsWith("=== End of report ===\n"));
         assertThrows(IllegalArgumentException.class, () -> facade.generateReport("TAX", 999, 2026));
         assertThrows(IllegalArgumentException.class, () -> facade.generateReport("NOPE", sara.getId(), 2026));
     }
