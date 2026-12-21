@@ -4,7 +4,13 @@ import impacthub.donation.Donation;
 import impacthub.people.Donor;
 
 public class StatsObserver implements Observer {
+    private final Subject subject;
     private double totalRaised;
+
+    public StatsObserver(Subject subject) {
+        this.subject = subject;
+        subject.registerObserver(this);
+    }
 
     @Override
     public void update(Subject source, ChangeEvent change) {

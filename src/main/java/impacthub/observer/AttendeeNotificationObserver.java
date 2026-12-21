@@ -6,10 +6,13 @@ import impacthub.notification.NotificationService;
 import impacthub.people.Person;
 
 public class AttendeeNotificationObserver implements Observer {
+    private final Subject subject;
     private final NotificationService notificationService;
 
-    public AttendeeNotificationObserver(NotificationService notificationService) {
+    public AttendeeNotificationObserver(Subject subject, NotificationService notificationService) {
+        this.subject = subject;
         this.notificationService = notificationService;
+        subject.registerObserver(this);
     }
 
     @Override

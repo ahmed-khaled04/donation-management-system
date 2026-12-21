@@ -51,7 +51,7 @@ class DonationServiceTest {
 
     @Test
     void savesTheDonorsNewTotal() {
-        service.registerObserver(new StatsObserver());
+        new StatsObserver(service);
         service.recordDonation("Online", donor, 500);
         service.recordDonation("Check", donor, 50);
         assertEquals(550, ((Donor) people.findById(donor.getId())).getTotalDonated());

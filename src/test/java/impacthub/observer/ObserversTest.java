@@ -1,10 +1,12 @@
 package impacthub.observer;
 
 import impacthub.beneficiary.Distribution;
+import impacthub.beneficiary.DistributionService;
 import impacthub.beneficiary.Resource;
 import impacthub.donation.DonationService;
 import impacthub.donation.OnlineDonation;
 import impacthub.event.Event;
+import impacthub.event.EventService;
 import impacthub.event.Fundraiser;
 import impacthub.notification.Channel;
 import impacthub.notification.Message;
@@ -56,8 +58,7 @@ class ObserversTest {
 
     @Test
     void subjectNotifiesRegisteredObserversUntilRemoved() {
-        StatsObserver stats = new StatsObserver();
-        donationService.registerObserver(stats);
+        StatsObserver stats = new StatsObserver(donationService);
         donationService.notifyObservers(donation(10));
         donationService.removeObserver(stats);
         donationService.notifyObservers(donation(10));
@@ -66,7 +67,7 @@ class ObserversTest {
 
     @Test
     void statsObserverAccumulatesTotalsAndDonorTotal() {
-        StatsObserver stats = new StatsObserver();
+        StatsObserver stats = new StatsObserver(donationService);
         stats.update(donationService, donation(50));
         stats.update(donationService, donation(25));
         assertEquals(75, stats.getTotalRaised());
@@ -75,14 +76,14 @@ class ObserversTest {
 
     @Test
     void statsObserverIgnoresOtherEvents() {
-        StatsObserver stats = new StatsObserver();
+        StatsObserver stats = new StatsObserver(donationService);
         stats.update(donationService, new ChangeEvent("OTHER", null));
         assertEquals(0, stats.getTotalRaised());
     }
 
     @Test
     void thankYouObserverMessagesDonor() {
-        new ThankYouObserver(notifications).update(donationService, donation(40));
+        new ThankYouObserver(donationService, notifications).update(donationService, donation(40));
         assertEquals(List.of(donor), sentTo);
         assertTrue(sentMsgs.get(0).getBody().contains("Sara"));
         assertTrue(sentMsgs.get(0).getBody().contains("40"));
@@ -90,7 +91,7 @@ class ObserversTest {
 
     @Test
     void thankYouObserverIgnoresOtherEvents() {
-        new ThankYouObserver(notifications).update(donationService, new ChangeEvent("OTHER", null));
+        new ThankYouObserver(donationService, notifications).update(donationService, new ChangeEvent("OTHER", null));
         assertTrue(sentTo.isEmpty());
     }
 
@@ -100,7 +101,7 @@ class ObserversTest {
         PrintStream original = System.out;
         System.setOut(new PrintStream(out));
         try {
-            new ReceiptObserver().update(donationService, donation(30));
+            new ReceiptObserver(donationService).update(donationService, donation(30));
         } finally {
             System.setOut(original);
         }
@@ -114,7 +115,7 @@ class ObserversTest {
         Person p2 = new Donor("B", "b@mail.com", "0102", Channel.SMS);
         event.register(p1);
         event.register(p2);
-        AttendeeNotificationObserver obs = new AttendeeNotificationObserver(notifications);
+        AttendeeNotificationObserver obs = new AttendeeNotificationObserver(new EventService(), notifications);
 
         obs.update(null, new ChangeEvent("EVENT_DATE_CHANGED", event));
         obs.update(null, new ChangeEvent("EVENT_VENUE_CHANGED", event));
@@ -128,14 +129,14 @@ class ObserversTest {
     @Test
     void stockObserverReducesStock() {
         Resource rice = new Resource("Rice", "bag", 100, null);
-        new StockObserver().update(null, new ChangeEvent("DISTRIBUTION_RECORDED", new Distribution(null, rice, 30)));
+        new StockObserver(new DistributionService()).update(null, new ChangeEvent("DISTRIBUTION_RECORDED", new Distribution(null, rice, 30)));
         assertEquals(70, rice.getStockQuantity());
     }
 
     @Test
     void stockObserverIgnoresOtherEvents() {
         Resource rice = new Resource("Rice", "bag", 100, null);
-        new StockObserver().update(null, new ChangeEvent("OTHER", new Distribution(null, rice, 30)));
+        new StockObserver(new DistributionService()).update(null, new ChangeEvent("OTHER", new Distribution(null, rice, 30)));
         assertEquals(100, rice.getStockQuantity());
     }
 }

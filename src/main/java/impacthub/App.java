@@ -55,13 +55,13 @@ public class App extends Application {
 
         PersonService personService = new PersonService();
         DonationService donationService = new DonationService();
-        donationService.registerObserver(new StatsObserver());
-        donationService.registerObserver(new ThankYouObserver(notificationService));
-        donationService.registerObserver(new ReceiptObserver());
+        new StatsObserver(donationService);
+        new ThankYouObserver(donationService, notificationService);
+        new ReceiptObserver(donationService);
         EventService eventService = new EventService();
-        eventService.registerObserver(new AttendeeNotificationObserver(notificationService));
+        new AttendeeNotificationObserver(eventService, notificationService);
         DistributionService distributionService = new DistributionService();
-        distributionService.registerObserver(new StockObserver());
+        new StockObserver(distributionService);
         VolunteerService volunteerService = new VolunteerService();
 
         if (isEmptyDatabase(personService)) {
