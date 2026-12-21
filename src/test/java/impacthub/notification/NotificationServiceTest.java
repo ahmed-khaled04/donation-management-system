@@ -34,7 +34,7 @@ class NotificationServiceTest {
 
     @Test
     void returnsFalseWhenNoStrategyAvailable() {
-        assertFalse(new NotificationService().sendNotification(new Donor("a", "a@mail.com", "0100", Channel.EMAIL), msg));
+        assertFalse(new NotificationService().sendNotification(new Donor("a", "a@mail.com", "0100", Channel.SOCIAL), msg));
     }
 
     @Test

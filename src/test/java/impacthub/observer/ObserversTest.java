@@ -11,6 +11,7 @@ import impacthub.event.Fundraiser;
 import impacthub.notification.Channel;
 import impacthub.notification.Message;
 import impacthub.notification.NotificationService;
+import impacthub.notification.NotificationStrategy;
 import impacthub.people.Donor;
 import impacthub.people.Person;
 import org.junit.jupiter.api.BeforeEach;
@@ -34,11 +35,14 @@ class ObserversTest {
     @BeforeEach
     void setUp() {
         notifications = new NotificationService();
-        notifications.setStrategy((to, m) -> {
+        NotificationStrategy spy = (to, m) -> {
             sentTo.add(to);
             sentMsgs.add(m);
             return true;
-        });
+        };
+        notifications.setStrategy(spy);
+        notifications.registerStrategy(Channel.EMAIL, spy);
+        notifications.registerStrategy(Channel.SMS, spy);
         donationService = new DonationService();
         donor = new Donor("Sara", "sara@mail.com", "0100", Channel.EMAIL);
     }
