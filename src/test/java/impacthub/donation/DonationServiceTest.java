@@ -28,11 +28,35 @@ class DonationServiceTest {
     }
 
     @Test
-    void factoryCreatesEachType() {
-        assertInstanceOf(OnlineDonation.class, DonationFactory.create("Online", donor, 1));
-        assertInstanceOf(CheckDonation.class, DonationFactory.create("Check", donor, 1));
-        assertInstanceOf(InKindDonation.class, DonationFactory.create("InKind", donor, 1));
-        assertThrows(IllegalArgumentException.class, () -> DonationFactory.create("Bitcoin", donor, 1));
+    void eachFactoryCreatesItsOwnType() {
+        assertInstanceOf(OnlineDonation.class, new OnlineDonationFactory().makeDonation(donor, 1));
+        assertInstanceOf(CheckDonation.class, new CheckDonationFactory().makeDonation(donor, 1));
+        assertInstanceOf(InKindDonation.class, new InKindDonationFactory().makeDonation(donor, 1));
+    }
+
+    @Test
+    void factoryKeepsTheDonorAndAmount() {
+        Donation d = new CheckDonationFactory().makeDonation(donor, 75);
+        assertEquals(75, d.getAmount());
+        assertEquals(donor.getId(), d.getDonor().getId());
+    }
+
+    @Test
+    void factoryRefusesADonationWithoutADonor() {
+        assertThrows(IllegalArgumentException.class, () -> new OnlineDonationFactory().makeDonation(null, 1));
+    }
+
+    @Test
+    void servicePicksTheFactoryForTheChosenType() {
+        assertInstanceOf(OnlineDonation.class, service.recordDonation("Online", donor, 1));
+        assertInstanceOf(CheckDonation.class, service.recordDonation("Check", donor, 1));
+        assertInstanceOf(InKindDonation.class, service.recordDonation("InKind", donor, 1));
+    }
+
+    @Test
+    void unknownTypeIsRefusedAndNothingIsSaved() {
+        assertThrows(IllegalArgumentException.class, () -> service.recordDonation("Bitcoin", donor, 1));
+        assertTrue(service.getAllDonations().isEmpty());
     }
 
     @ParameterizedTest

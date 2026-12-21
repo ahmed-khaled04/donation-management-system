@@ -13,7 +13,9 @@ import impacthub.people.Person;
 import impacthub.persistence.GenericDAO;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Records donations and tells its observers about each new one. */
 public class DonationService implements Subject {
@@ -22,10 +24,22 @@ public class DonationService implements Subject {
     private final List<Observer> observers = new ArrayList<>();
     private final GenericDAO<Donation> donations = new GenericDAO<>(Donation.class);
     private final GenericDAO<Person> people = new GenericDAO<>(Person.class);
+    /** One creator per donation method; a new method only needs a new factory here. */
+    private final Map<String, DonationFactory> factories = new LinkedHashMap<>();
+
+    public DonationService() {
+        factories.put("Online", new OnlineDonationFactory());
+        factories.put("Check", new CheckDonationFactory());
+        factories.put("InKind", new InKindDonationFactory());
+    }
 
     public Donation recordDonation(String type, Donor donor, double amount) {
         Validation.requirePositive(amount, MAX_AMOUNT, "The amount");
-        Donation donation = DonationFactory.create(type, donor, amount);
+        DonationFactory factory = factories.get(type);
+        if (factory == null) {
+            throw new IllegalArgumentException("Unknown donation type: " + type);
+        }
+        Donation donation = factory.makeDonation(donor, amount);
         donations.insert(donation);
         notifyObservers(new ChangeEvent("DONATION_RECORDED", donation, "Recorded " + donation.getType() + " donation #"
                 + donation.getId() + " of " + amount + " EGP from " + donor.getName()));
