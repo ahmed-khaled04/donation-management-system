@@ -6,6 +6,7 @@ import impacthub.observer.Subject;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /** Who is logged in right now. Nobody is logged in when the app starts. */
 public class Session implements Subject {
@@ -13,7 +14,7 @@ public class Session implements Subject {
     private Person currentUser;
 
     public void login(Person person) {
-        currentUser = person;
+        currentUser = Objects.requireNonNull(person, "person");
         notifyObservers(new ChangeEvent("USER_LOGGED_IN", person, "Logged in"));
     }
 
@@ -31,7 +32,7 @@ public class Session implements Subject {
     }
 
     public boolean hasRole(Role r) {
-        return currentUser != null && currentUser.getRole() == r;
+        return r != null && currentUser != null && currentUser.getRole() == r;
     }
 
     public Person getCurrentUser() {
