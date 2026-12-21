@@ -35,8 +35,10 @@ Tests use `target/test.db`, separately from your application data.
 
 On the dashboard, click **Log in**. Sample accounts use password `1234`:
 `sara@mail.com`, `omar@mail.com` (donors), `ali@mail.com`, `mona@mail.com`
-(volunteers), `fatma@mail.com`, `hassan@mail.com` (beneficiaries).
-After login, click **Donations** to open donation management.
+(volunteers), `fatma@mail.com`, `hassan@mail.com` (beneficiaries) and
+`admin@impacthub.org` (admin, added to any database that has no admin).
+After login, click **Donations** to open donation management. Only the admin
+can open **Admin** (overview, users and staff accounts, reports, undo/redo).
 
 Notifications and receipts are printed in the terminal. Application records
 are saved in `impacthub.db` in this project folder. To reset the sample data,
@@ -52,3 +54,9 @@ close the app and delete that database file.
 | `event`, `volunteer` (service, assignment, controller) | Seif (@seif-elden) |
 | `donation.receipt`, `event.ticket`, `volunteer` (view, certificate) | Yousef (@YoussifSameh2004) |
 | `beneficiary` | Tobgi (@tob-git) |
+| `admin` (Phase 2: Facade, admin page) | Sais (@saifeldinsais) |
+| `notification.adapters` (Phase 2: Adapter) | Khaled (@ahmed-khaled04) |
+| `report` (Phase 2: Template Method) | Dahy (@Mohamed-Dahy) |
+| `event` states (Phase 2: State) | Seif (@seif-elden) |
+| `command` (Phase 2: Command) | Yousef (@YoussifSameh2004) |
+| `security` and roles (Phase 2: Proxy) | Tobgi (@tob-git) |
