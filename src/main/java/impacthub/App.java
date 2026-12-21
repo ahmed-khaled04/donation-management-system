@@ -1,5 +1,7 @@
 package impacthub;
 
+import impacthub.admin.AdminView;
+import impacthub.admin.ImpactHubFacade;
 import impacthub.beneficiary.BeneficiaryView;
 import impacthub.beneficiary.DistributionService;
 import impacthub.beneficiary.Need;
@@ -15,7 +17,8 @@ import impacthub.lookup.LookupView;
 import impacthub.lookup.ResourceCategory;
 import impacthub.notification.Channel;
 import impacthub.notification.NotificationService;
-import impacthub.notification.channels.EmailStrategy;
+import impacthub.notification.adapters.EmailAdapter;
+import impacthub.notification.adapters.SmtpMailClient;
 import impacthub.notification.channels.SocialMediaStrategy;
 import impacthub.observer.AttendeeNotificationObserver;
 import impacthub.observer.ReceiptObserver;
@@ -27,10 +30,12 @@ import impacthub.people.Beneficiary;
 import impacthub.people.Donor;
 import impacthub.people.PersonService;
 import impacthub.people.PersonView;
+import impacthub.people.Role;
 import impacthub.people.Session;
 import impacthub.people.Skill;
 import impacthub.people.Volunteer;
 import impacthub.persistence.GenericDAO;
+import impacthub.security.ProtectedViewProxy;
 import impacthub.volunteer.VolunteerService;
 import impacthub.volunteer.VolunteerView;
 import javafx.application.Application;
@@ -40,6 +45,8 @@ import java.time.LocalDateTime;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.function.Supplier;
 
 
@@ -49,7 +56,8 @@ public class App extends Application {
     public void start(Stage stage) {
         NotificationService notificationService = new NotificationService();
         notificationService.registerStrategy(Channel.SOCIAL, new SocialMediaStrategy());
-        notificationService.setStrategy(new EmailStrategy());
+        // people with no preferred channel get e-mail, through the same adapter as everyone else
+        notificationService.setStrategy(new EmailAdapter(new SmtpMailClient()));
 
         PersonService personService = new PersonService();
         DonationService donationService = new DonationService();
@@ -65,6 +73,7 @@ public class App extends Application {
         if (isEmptyDatabase(personService)) {
             addSampleData(personService, eventService);
         }
+        addAdminIfMissing(personService);
 
         // subscribed after the sample data, so only what users do is tracked
         Session session = new Session();
@@ -85,7 +94,17 @@ public class App extends Application {
             return lookups;
         });
 
-        new DashboardView(stage, session, activityLog, () -> new PersonView(personService, session), services).show();
+
+        // Proxy: the admin page is only created and opened for an admin; others get a message instead.
+        ImpactHubFacade facade = new ImpactHubFacade(personService, donationService, eventService,
+                volunteerService, distributionService);
+        AtomicReference<DashboardView> dashboard = new AtomicReference<>();
+        View adminPage = new ProtectedViewProxy(() -> new AdminView(facade), session, Set.of(Role.ADMIN),
+                () -> dashboard.get().showMessage("Only an admin can open the admin page."));
+        services.put("Admin", () -> adminPage);
+
+        dashboard.set(new DashboardView(stage, session, activityLog, () -> new PersonView(personService, session), services));
+        dashboard.get().show();
     }
 
     /** Deleting every person must not bring the sample data back on top of the other tables. */
@@ -95,6 +114,14 @@ public class App extends Application {
                 && new GenericDAO<>(ResourceCategory.class).findAll().isEmpty()
                 && new GenericDAO<>(Resource.class).findAll().isEmpty()
                 && new GenericDAO<>(Event.class).findAll().isEmpty();
+    }
+
+    /** Every database gets one admin account, so the admin page can always be opened. */
+    private static void addAdminIfMissing(PersonService personService) {
+        boolean hasAdmin = personService.searchByName("").stream().anyMatch(p -> p.getRole() == Role.ADMIN);
+        if (!hasAdmin) {
+            personService.register("Admin", "Admin", "admin@impacthub.org", "01000000000", "1234");
+        }
     }
 
     /** First run only: a few people, lookup rows, resources and an event to try the app with. */

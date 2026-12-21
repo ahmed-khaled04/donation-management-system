@@ -100,6 +100,25 @@ public class EventService implements Subject {
         notifyObservers(new ChangeEvent("EVENT_REMINDER", event, "Sent reminders for " + event.getName()));
     }
 
+    /** Stub for Seif: the State pattern (EventState classes) will replace these status checks. */
+    public void completeEvent(Event event) {
+        close(event, EventStatus.COMPLETED, "Completed ");
+    }
+
+    /** Stub for Seif: the State pattern (EventState classes) will replace these status checks. */
+    public void cancelEvent(Event event) {
+        close(event, EventStatus.CANCELLED, "Cancelled ");
+    }
+
+    private void close(Event event, EventStatus status, String verb) {
+        if (event.getStatus() == EventStatus.COMPLETED || event.getStatus() == EventStatus.CANCELLED) {
+            throw new IllegalArgumentException(event.getName() + " is already " + event.getStatus().name().toLowerCase() + ".");
+        }
+        event.setStatus(status);
+        events.update(event);
+        notifyObservers(new ChangeEvent("EVENT_" + status, event, verb + event.getName()));
+    }
+
     private static void requireNotOver(Event event) {
         if (!event.getDate().isAfter(LocalDateTime.now())) {
             throw new IllegalArgumentException(event.getName() + " has already taken place.");

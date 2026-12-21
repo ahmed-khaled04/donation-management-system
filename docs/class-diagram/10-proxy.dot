@@ -29,7 +29,7 @@ digraph G {
   }
   subgraph cluster_PROXY {
     label=<<FONT POINT-SIZE="15" COLOR="#6f5252"><B>SECURITY | PROXY</B></FONT>>; fillcolor="#fdecec"; color="#f4c4c4"; margin=14;
-    ProtectedViewProxy [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c09494"><TR><TD BGCOLOR="#f4c4c4" STYLE="ROUNDED" CELLPADDING="4"><FONT POINT-SIZE="9" COLOR="#55607a">«proxy»</FONT><BR/><B>ProtectedViewProxy</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-realView: View<BR ALIGN="LEFT"/>-creator: Supplier&lt;View&gt;<BR ALIGN="LEFT"/>-session: Session<BR ALIGN="LEFT"/>-allowed: Set&lt;Role&gt;<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+show(): void<BR ALIGN="LEFT"/>+showMessage(msg: String): void<BR ALIGN="LEFT"/>-canOpen(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    ProtectedViewProxy [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c09494"><TR><TD BGCOLOR="#f4c4c4" STYLE="ROUNDED" CELLPADDING="4"><FONT POINT-SIZE="9" COLOR="#55607a">«proxy»</FONT><BR/><B>ProtectedViewProxy</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-realView: View<BR ALIGN="LEFT"/>-creator: Supplier&lt;View&gt;<BR ALIGN="LEFT"/>-session: Session<BR ALIGN="LEFT"/>-allowed: Set&lt;Role&gt;<BR ALIGN="LEFT"/>-onDenied: Runnable<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+show(): void<BR ALIGN="LEFT"/>+showMessage(msg: String): void<BR ALIGN="LEFT"/>-canOpen(): boolean<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   Person -> Donor [dir="back", arrowtail="empty", color="#36425c"];
   Person -> Volunteer [dir="back", arrowtail="empty", color="#36425c"];

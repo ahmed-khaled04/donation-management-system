@@ -37,4 +37,9 @@ public class Beneficiary extends Person {
     public List<Need> getNeeds() {
         return needs;
     }
+
+    @Override
+    public Role getRole() {
+        return Role.BENEFICIARY;
+    }
 }

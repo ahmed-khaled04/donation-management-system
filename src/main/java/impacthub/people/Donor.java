@@ -37,4 +37,9 @@ public class Donor extends Person {
     public void setTotalDonated(double totalDonated) {
         this.totalDonated = totalDonated;
     }
+
+    @Override
+    public Role getRole() {
+        return Role.DONOR;
+    }
 }

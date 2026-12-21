@@ -30,6 +30,10 @@ public class Session implements Subject {
         return currentUser != null;
     }
 
+    public boolean hasRole(Role r) {
+        return currentUser != null && currentUser.getRole() == r;
+    }
+
     public Person getCurrentUser() {
         return currentUser;
     }
