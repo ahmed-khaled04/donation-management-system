@@ -63,4 +63,36 @@ class AdaptersTest {
         assertFalse(new EmailAdapter(failingMail).send(sara, msg));
         assertFalse(new SmsAdapter(failingSms).send(sara, msg));
     }
+
+    @Test
+    void emailAdapterPassesAnEmptyAddressThroughUnchanged() {
+        List<String> addresses = new ArrayList<>();
+        SmtpMailClient client = new SmtpMailClient() {
+            @Override
+            public boolean sendMail(String address, String subject, String body) {
+                addresses.add(address);
+                return true;
+            }
+        };
+        Person noEmail = new Donor("Omar", "", "0100", Channel.EMAIL);
+
+        assertTrue(new EmailAdapter(client).send(noEmail, msg));
+        assertEquals(List.of(""), addresses);
+    }
+
+    @Test
+    void smsAdapterPassesAnEmptyPhoneThroughUnchanged() {
+        List<String> phones = new ArrayList<>();
+        SmsGatewayClient client = new SmsGatewayClient() {
+            @Override
+            public boolean sendText(String phone, String text) {
+                phones.add(phone);
+                return true;
+            }
+        };
+        Person noPhone = new Donor("Omar", "omar@mail.com", "", Channel.SMS);
+
+        assertTrue(new SmsAdapter(client).send(noPhone, msg));
+        assertEquals(List.of(""), phones);
+    }
 }
