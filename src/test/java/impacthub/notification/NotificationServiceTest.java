@@ -1,5 +1,6 @@
 package impacthub.notification;
 
+import impacthub.notification.channels.SocialMediaStrategy;
 import impacthub.people.Donor;
 import org.junit.jupiter.api.Test;
 
@@ -79,5 +80,17 @@ class NotificationServiceTest {
         String out = printed(() -> assertTrue(
                 service.sendNotification(new Donor("a", "a@mail.com", "0100", Channel.SMS), msg)));
         assertTrue(out.contains("[SMS GATEWAY to 0100] s - b"));
+    }
+
+    @Test
+    void socialStillUsesSocialMediaStrategyNextToTheAdapters() {
+        NotificationService service = new NotificationService();
+        service.registerStrategy(Channel.SOCIAL, new SocialMediaStrategy());
+        String out = printed(() -> {
+            service.sendNotification(new Donor("Mona", "m@mail.com", "0101", Channel.SOCIAL), msg);
+            service.sendNotification(new Donor("Omar", "o@mail.com", "0102", Channel.EMAIL), msg);
+        });
+        assertTrue(out.contains("[SOCIAL to @Mona] s - b"));
+        assertTrue(out.contains("[SMTP to o@mail.com] s - b"));
     }
 }
