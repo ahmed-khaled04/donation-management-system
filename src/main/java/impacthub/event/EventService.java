@@ -107,7 +107,7 @@ public class EventService implements Subject {
     }
 
     @Override
-    public void addObserver(Observer o) {
+    public void registerObserver(Observer o) {
         observers.add(o);
     }
 
