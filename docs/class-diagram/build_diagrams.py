@@ -79,14 +79,14 @@ PATTERNS = [
      "DonationView LookupView"),
     ("11-command", "Command pattern - controllers (client) give commands to the invoker; services are the receivers",
      "Command CommandInvoker NoCommand MacroCommand ChangeEventDateCommand AssignVolunteerCommand LogHoursCommand "
-     "RecordDistributionCommand EventService VolunteerService DistributionService EventController VolunteerController "
-     "BeneficiaryController AdminController"),
+     "RecordDistributionCommand CreateStaffCommand ImpactHubFacade EventService VolunteerService DistributionService "
+     "EventController VolunteerController BeneficiaryController AdminController"),
     ("12-template-method", "Template Method pattern - one final skeleton for every report, with a hook",
      "ReportGenerator Note_ReportGenerator TaxStatementReport VolunteerHoursReport EventAttendanceReport ImpactSummaryReport "
      "Donor Donation Volunteer Assignment Event Ticket ImpactReport DonationService ImpactHubFacade"),
     ("13-facade-admin", "Facade pattern and the admin page - AdminController (client) talks only to the facade",
      "ImpactHubFacade AdminOverview PersonService DonationService EventService VolunteerService DistributionService "
-     "ReportGenerator AdminView AdminController CommandInvoker View Role Resource"),
+     "ReportGenerator AdminView AdminController CommandInvoker Command CreateStaffCommand View Role Resource"),
 ]
 
 HEADER = """digraph G {{
