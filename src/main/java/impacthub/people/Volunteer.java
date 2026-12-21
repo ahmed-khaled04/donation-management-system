@@ -37,4 +37,9 @@ public class Volunteer extends Person {
     public List<String> getPreferences() {
         return preferences;
     }
+
+    @Override
+    public Role getRole() {
+        return Role.VOLUNTEER;
+    }
 }

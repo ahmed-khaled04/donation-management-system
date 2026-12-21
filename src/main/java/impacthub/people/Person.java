@@ -23,6 +23,8 @@ public abstract class Person implements Serializable {
         this.preferredChannel = preferredChannel;
     }
 
+    public abstract Role getRole();
+
     public int getId() {
         return id;
     }
