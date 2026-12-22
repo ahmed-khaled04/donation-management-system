@@ -10,23 +10,26 @@ import java.util.List;
  * so it can be undone and redone. Stub for Yousef (Phase 2: Command).
  */
 public class CommandInvoker {
-    private Command command;
+    private static final Command NO_COMMAND = new NoCommand();
+
+    private Command command = NO_COMMAND;
     private final Deque<Command> undoStack = new ArrayDeque<>();
     private final Deque<Command> redoStack = new ArrayDeque<>();
 
     public void setCommand(Command c) {
-        command = c;
+        command = c == null ? NO_COMMAND : c;
     }
 
-    /** Runs the command that was set. If it throws, nothing is remembered. */
+    /** Runs the selected action, if any, and records it only after it succeeds. */
     public void executeCommand() {
-        if (command == null) {
-            throw new IllegalStateException("No command was set.");
+        Command selected = command;
+        if (selected instanceof NoCommand) {
+            return;
         }
-        command.execute();
-        undoStack.push(command);
+        selected.execute();
+        undoStack.push(selected);
         redoStack.clear();
-        command = null;
+        command = NO_COMMAND;
     }
 
     /** Returns false when there is nothing to undo. */
