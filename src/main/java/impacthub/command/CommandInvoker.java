@@ -6,8 +6,8 @@ import java.util.Deque;
 import java.util.List;
 
 /**
- * The invoker (like the remote control in the lecture): it is given a command, runs it and remembers it
- * so it can be undone and redone. Stub for Yousef (Phase 2: Command).
+ * Runs the selected command and manages its undo and redo history.
+ * Updates history only after a command operation succeeds.
  */
 public class CommandInvoker {
     private static final Command NO_COMMAND = new NoCommand();
@@ -49,8 +49,9 @@ public class CommandInvoker {
         if (redoStack.isEmpty()) {
             return false;
         }
-        Command next = redoStack.pop();
+        Command next = redoStack.peek();
         next.execute();
+        redoStack.pop();
         undoStack.push(next);
         return true;
     }
