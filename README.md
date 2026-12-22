@@ -37,8 +37,12 @@ On the dashboard, click **Log in**. Sample accounts use password `1234`:
 `sara@mail.com`, `omar@mail.com` (donors), `ali@mail.com`, `mona@mail.com`
 (volunteers), `fatma@mail.com`, `hassan@mail.com` (beneficiaries) and
 `admin@impacthub.org` (admin, added to any database that has no admin).
-After login, click **Donations** to open donation management. Only the admin
-can open **Admin** (overview, users and staff accounts, reports, undo/redo).
+Log in as `admin@impacthub.org` to open management services. The admin can
+create staff accounts from **Admin**. Staff and admins can open **People**,
+**Donations**, **Events**, **Volunteers**, **Beneficiaries**, and **Lookup tables**.
+Only an admin can open **Admin** (overview, users and staff accounts, reports,
+undo/redo). Donor, volunteer, and beneficiary accounts cannot open management
+windows. See [Proxy and roles](docs/phase2-proxy-roles.md).
 
 Notifications and receipts are printed in the terminal. Application records
 are saved in `impacthub.db` in this project folder. To reset the sample data,

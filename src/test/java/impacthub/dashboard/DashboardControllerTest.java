@@ -7,6 +7,8 @@ import impacthub.people.PersonController;
 import impacthub.people.PersonService;
 import impacthub.people.PersonView;
 import impacthub.people.Session;
+import impacthub.people.Role;
+import impacthub.security.ProtectedViewProxy;
 import javafx.application.Platform;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.BeforeAll;
@@ -16,6 +18,8 @@ import org.junit.jupiter.api.Test;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicInteger;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -108,6 +112,8 @@ class DashboardControllerTest {
         authView = new CapturingPeople(people, session);
         auth = new PersonController(authView, people, session);
         people.register("Donor", "Sara", "sara@mail.com", "01000000000", "1234");
+        people.register("Staff", "Staff", "staff@mail.com", "", "1234");
+        people.register("Admin", "Admin", "admin@mail.com", "", "1234");
     }
 
     @Test
@@ -116,9 +122,54 @@ class DashboardControllerTest {
         assertEquals(0, opened);
         assertEquals("Please log in or sign up first.", dashboard.message);
 
-        auth.login("sara@mail.com", "1234");
+        auth.login("staff@mail.com", "1234");
         controller.openService(() -> service);
         assertEquals(1, opened);
+    }
+
+    @Test
+    void donorCannotCreateManagementWindows() {
+        auth.login("sara@mail.com", "1234");
+        AtomicInteger created = new AtomicInteger();
+        controller.openService(() -> {
+            created.incrementAndGet();
+            return service;
+        });
+        assertEquals(0, created.get());
+        assertEquals(0, opened);
+        assertEquals("Only staff and admins can open management services.", dashboard.message);
+    }
+
+    @Test
+    void adminCanOpenManagementWindows() {
+        auth.login("admin@mail.com", "1234");
+        controller.openService(() -> service);
+        assertEquals(1, opened);
+        assertEquals("", dashboard.message);
+    }
+
+    @Test
+    void adminPageStillRequiresAdminThroughTheDashboardProxy() {
+        View adminPage = new ProtectedViewProxy(() -> service, session, Set.of(Role.ADMIN),
+                () -> dashboard.showMessage("Only an admin can open the admin page."));
+        auth.login("staff@mail.com", "1234");
+        controller.openService(() -> adminPage);
+        assertEquals(0, opened);
+        assertEquals("Only an admin can open the admin page.", dashboard.message);
+        session.logout();
+        auth.login("admin@mail.com", "1234");
+        controller.openService(() -> adminPage);
+        assertEquals(1, opened);
+    }
+
+    @Test
+    void changingAccountsWithoutLogoutClosesThePreviousWindows() {
+        auth.login("staff@mail.com", "1234");
+        int afterLogin = dashboard.closedWindows;
+        session.login(people.authenticate("sara@mail.com", "1234"));
+        assertTrue(dashboard.closedWindows > afterLogin);
+        controller.openService(() -> service);
+        assertEquals(0, opened);
     }
 
     @Test
