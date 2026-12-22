@@ -6,27 +6,30 @@ import java.util.Deque;
 import java.util.List;
 
 /**
- * The invoker (like the remote control in the lecture): it is given a command, runs it and remembers it
- * so it can be undone and redone. Stub for Yousef (Phase 2: Command).
+ * Runs the selected command and manages its undo and redo history.
+ * Updates history only after a command operation succeeds.
  */
 public class CommandInvoker {
-    private Command command;
+    private static final Command NO_COMMAND = new NoCommand();
+
+    private Command command = NO_COMMAND;
     private final Deque<Command> undoStack = new ArrayDeque<>();
     private final Deque<Command> redoStack = new ArrayDeque<>();
 
     public void setCommand(Command c) {
-        command = c;
+        command = c == null ? NO_COMMAND : c;
     }
 
-    /** Runs the command that was set. If it throws, nothing is remembered. */
+    /** Runs the selected action, if any, and records it only after it succeeds. */
     public void executeCommand() {
-        if (command == null) {
-            throw new IllegalStateException("No command was set.");
+        Command selected = command;
+        if (selected instanceof NoCommand) {
+            return;
         }
-        command.execute();
-        undoStack.push(command);
+        selected.execute();
+        undoStack.push(selected);
         redoStack.clear();
-        command = null;
+        command = NO_COMMAND;
     }
 
     /** Returns false when there is nothing to undo. */
@@ -34,8 +37,9 @@ public class CommandInvoker {
         if (undoStack.isEmpty()) {
             return false;
         }
-        Command last = undoStack.pop();
+        Command last = undoStack.peek();
         last.undo();
+        undoStack.pop();
         redoStack.push(last);
         return true;
     }
@@ -45,8 +49,9 @@ public class CommandInvoker {
         if (redoStack.isEmpty()) {
             return false;
         }
-        Command next = redoStack.pop();
+        Command next = redoStack.peek();
         next.execute();
+        redoStack.pop();
         undoStack.push(next);
         return true;
     }
