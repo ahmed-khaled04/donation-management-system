@@ -37,8 +37,9 @@ public class CommandInvoker {
         if (undoStack.isEmpty()) {
             return false;
         }
-        Command last = undoStack.pop();
+        Command last = undoStack.peek();
         last.undo();
+        undoStack.pop();
         redoStack.push(last);
         return true;
     }
