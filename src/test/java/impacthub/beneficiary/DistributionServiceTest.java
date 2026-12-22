@@ -2,12 +2,16 @@ package impacthub.beneficiary;
 
 import impacthub.TestDb;
 import impacthub.lookup.ResourceCategory;
+import impacthub.observer.ChangeEvent;
 import impacthub.observer.StockObserver;
 import impacthub.people.Beneficiary;
 import impacthub.people.PersonService;
 import impacthub.persistence.GenericDAO;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -69,6 +73,61 @@ class DistributionServiceTest {
     void canGiveAwayTheWholeStock() {
         service.recordDistribution(fatma, rice, 200);
         assertEquals(0, resources.findById(rice.getId()).getStockQuantity());
+    }
+
+    @Test
+    void cancellingDeletesTheDistributionAndRestoresTheStock() {
+        Distribution kept = service.recordDistribution(fatma, rice, 5);
+        Distribution cancelled = service.recordDistribution(fatma, rice, 10);
+
+        service.cancelDistribution(cancelled);
+
+        assertEquals(195, resources.findById(rice.getId()).getStockQuantity());
+        assertEquals(195, rice.getStockQuantity());
+        assertEquals(List.of(kept.getId()),
+                service.getDistributionsByBeneficiary(fatma).stream().map(Distribution::getId).toList());
+    }
+
+    @Test
+    void cancellingKeepsStockChangesMadeSinceTheDistribution() {
+        Distribution first = service.recordDistribution(fatma, resources.findById(rice.getId()), 10);
+        service.recordDistribution(hassan, resources.findById(rice.getId()), 20);
+
+        service.cancelDistribution(first);
+
+        assertEquals(180, resources.findById(rice.getId()).getStockQuantity());
+    }
+
+    @Test
+    void cancellingTwiceIsRefusedAndRestoresTheStockOnce() {
+        Distribution d = service.recordDistribution(fatma, rice, 10);
+        service.cancelDistribution(d);
+
+        assertThrows(IllegalArgumentException.class, () -> service.cancelDistribution(d));
+        assertEquals(200, resources.findById(rice.getId()).getStockQuantity());
+    }
+
+    @Test
+    void aCancelledDistributionCanBeRecordedAgain() {
+        service.cancelDistribution(service.recordDistribution(fatma, rice, 200));
+        service.recordDistribution(fatma, rice, 200);
+
+        assertEquals(0, resources.findById(rice.getId()).getStockQuantity());
+        assertEquals(1, service.getDistributionsByBeneficiary(fatma).size());
+    }
+
+    @Test
+    void cancellingTellsTheObservers() {
+        Distribution d = service.recordDistribution(fatma, rice, 10);
+        List<ChangeEvent> changes = new ArrayList<>();
+        service.registerObserver((source, change) -> changes.add(change));
+
+        service.cancelDistribution(d);
+
+        assertEquals(1, changes.size());
+        assertEquals("DISTRIBUTION_CANCELLED", changes.get(0).getType());
+        assertSame(d, changes.get(0).getPayload());
+        assertEquals("Cancelled giving 10 bags of Rice to Fatma", changes.get(0).getDescription());
     }
 
     @Test
