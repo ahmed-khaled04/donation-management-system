@@ -1,6 +1,6 @@
 package impacthub.people;
 
-/** What a logged-in person may open. Stub for Tobgi (Phase 2: proxy + roles). */
+/** What a logged-in person may open. */
 public enum Role {
     ADMIN,
     STAFF,
