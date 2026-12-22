@@ -2,7 +2,7 @@ package impacthub.people;
 
 import impacthub.notification.Channel;
 
-/** An employee of the organization, created by an admin. Stub for Tobgi (Phase 2: proxy + roles). */
+/** An employee of the organization, created by an admin. */
 public class Staff extends Person {
     private static final long serialVersionUID = 1L;
 
