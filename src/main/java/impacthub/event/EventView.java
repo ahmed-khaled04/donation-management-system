@@ -69,6 +69,11 @@ public class EventView implements View {
             }
         });
 
+        Button undo = new Button("Undo");
+        undo.setOnAction(e -> controller.undo());
+        Button redo = new Button("Redo");
+        redo.setOnAction(e -> controller.redo());
+
         TextField personId = new TextField();
         personId.setPromptText("person id");
         Button register = new Button("Register");
@@ -114,6 +119,7 @@ public class EventView implements View {
                 new Label("New event"), new HBox(8, type, name), new HBox(8, date, venue, create),
                 load,
                 new Label("Existing event (use the event id)"), new HBox(8, eventId, newDate, change),
+                new HBox(8, new Label("Date changes"), undo, redo),
                 new HBox(8, personId, register), new HBox(8, vip, meal, sell, listTickets),
                 output);
         root.setStyle("-fx-padding: 10;");

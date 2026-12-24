@@ -1,5 +1,8 @@
 package impacthub.event;
 
+import impacthub.command.ChangeEventDateCommand;
+import impacthub.command.Command;
+import impacthub.command.CommandInvoker;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
 import impacthub.persistence.GenericDAO;
@@ -13,6 +16,7 @@ public class EventController {
     private final EventService eventService;
     private final PersonService personService;
     private final GenericDAO<Event> events = new GenericDAO<>(Event.class);
+    private final CommandInvoker invoker = new CommandInvoker();
 
     public EventController(EventView view, EventService eventService, PersonService personService) {
         this.view = view;
@@ -39,11 +43,42 @@ public class EventController {
             view.showMessage("No event with id " + eventId + ".");
             return;
         }
+        invoker.setCommand(new ChangeEventDateCommand(eventService, e, newDate));
         try {
-            eventService.changeDate(e, newDate);
+            invoker.executeCommand();
             view.showMessage(e.getName() + " moved to " + newDate + ". " + e.getAttendees().size() + " attendee(s) notified.");
-        } catch (IllegalArgumentException ex) {
+            loadEvents();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
             view.showMessage(ex.getMessage());
+        }
+    }
+
+    public void undo() {
+        List<Command> history = invoker.getHistory();
+        if (history.isEmpty()) {
+            view.showMessage("Nothing to undo.");
+            return;
+        }
+        try {
+            invoker.undoButtonWasPushed();
+            view.showMessage("Undone: " + history.get(0).getDescription());
+            loadEvents();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            // for example the old date is in the past by now
+            view.showMessage("Cannot undo: " + ex.getMessage());
+        }
+    }
+
+    public void redo() {
+        try {
+            if (!invoker.redoButtonWasPushed()) {
+                view.showMessage("Nothing to redo.");
+                return;
+            }
+            view.showMessage("Redone: " + invoker.getHistory().get(0).getDescription());
+            loadEvents();
+        } catch (IllegalArgumentException | IllegalStateException ex) {
+            view.showMessage("Cannot redo: " + ex.getMessage());
         }
     }
 
