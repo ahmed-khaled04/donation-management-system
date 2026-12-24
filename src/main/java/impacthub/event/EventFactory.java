@@ -20,13 +20,4 @@ public abstract class EventFactory {
 
     /** The factory method: subclasses return their own kind of event. */
     protected abstract Event createEvent(String name, LocalDateTime date, String venue);
-
-    public static Event create(String type, String name, LocalDateTime date, String venue) {
-        return switch (type) {
-            case "Fundraiser" -> new Fundraiser(name, date, venue);
-            case "Workshop" -> new Workshop(name, date, venue);
-            case "Outreach" -> new Outreach(name, date, venue);
-            default -> throw new IllegalArgumentException("Unknown event type: " + type);
-        };
-    }
 }
