@@ -140,6 +140,7 @@ class ReportGeneratorTest {
         Person omar = people.register("Donor", "Omar", "omar@mail.com", "01000000000", "pass");
         Ticket t1 = events.sellTicket(gala, sara, List.of());
         Ticket t2 = events.sellTicket(gala, omar, List.of("VIP"));
+        events.startEvent(gala);
         events.markAttendance(gala, sara);
 
         String text = new EventAttendanceReport(events, gala).generate();

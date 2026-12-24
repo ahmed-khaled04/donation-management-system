@@ -58,6 +58,7 @@ class EventServiceTest {
     @Test
     void onlyRegisteredPeopleCanBeMarkedAsAttended() {
         service.registerAttendee(gala, sara);
+        service.startEvent(gala);
         service.markAttendance(gala, sara);
         assertThrows(IllegalArgumentException.class, () -> service.markAttendance(gala, omar));
         List<Person> attended = events.findById(gala.getId()).getAttended();
