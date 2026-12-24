@@ -71,6 +71,8 @@ public class EventView implements View {
 
         Button undo = new Button("Undo");
         undo.setOnAction(e -> controller.undo());
+        Button skipUndo = new Button("Skip undo");
+        skipUndo.setOnAction(e -> controller.skipUndo());
         Button redo = new Button("Redo");
         redo.setOnAction(e -> controller.redo());
 
@@ -119,7 +121,7 @@ public class EventView implements View {
                 new Label("New event"), new HBox(8, type, name), new HBox(8, date, venue, create),
                 load,
                 new Label("Existing event (use the event id)"), new HBox(8, eventId, newDate, change),
-                new HBox(8, new Label("Date changes"), undo, redo),
+                new HBox(8, new Label("Date changes"), undo, skipUndo, redo),
                 new HBox(8, personId, register), new HBox(8, vip, meal, sell, listTickets),
                 output);
         root.setStyle("-fx-padding: 10;");

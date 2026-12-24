@@ -75,8 +75,16 @@ public class BeneficiaryController {
             view.showMessage("Undone: " + last.getDescription());
             refresh(beneficiaryOf.get(last));
         } catch (IllegalArgumentException | IllegalStateException e) {
-            view.showMessage("Cannot undo: " + e.getMessage());
+            view.showMessage("Cannot undo: " + e.getMessage() + " Press Skip undo to keep it and undo older actions.");
         }
+    }
+
+    /** Leaves the last action as it is, so the older ones can still be undone. */
+    public void skipUndo() {
+        List<Command> history = invoker.getHistory();
+        view.showMessage(invoker.skipUndo()
+                ? "Skipped, not undone: " + history.get(0).getDescription()
+                : "Nothing to skip.");
     }
 
     public void redo() {

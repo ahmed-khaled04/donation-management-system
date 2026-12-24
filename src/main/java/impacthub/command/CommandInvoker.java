@@ -56,6 +56,14 @@ public class CommandInvoker {
         return true;
     }
 
+    /**
+     * Drops the most recent command from the history without undoing it, so a command that can no longer
+     * be undone does not block the older ones. Returns false when there is nothing to skip.
+     */
+    public boolean skipUndo() {
+        return undoStack.poll() != null;
+    }
+
     /** The commands that can be undone, most recent first. */
     public List<Command> getHistory() {
         return new ArrayList<>(undoStack);
