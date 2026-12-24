@@ -30,7 +30,13 @@ public class ChangeEventDateCommand implements Command {
 
     @Override
     public void undo() {
-        receiver.changeDate(loadEvent(), oldDate);
+        Event current = loadEvent();
+        // someone else may have moved the event since, and undo must not throw their change away
+        if (!current.getDate().equals(newDate)) {
+            throw new IllegalStateException(event.getName() + " was moved again to " + current.getDate()
+                    + ", so undoing would lose that change.");
+        }
+        receiver.changeDate(current, oldDate);
     }
 
     @Override
