@@ -136,6 +136,24 @@ class ImpactHubFacadeTest {
     }
 
     @Test
+    void reportsRefuseATargetOfTheWrongKind() {
+        ResourceCategory clothes = new ResourceCategory("Clothes");
+        new GenericDAO<>(ResourceCategory.class).insert(new ResourceCategory("Food"));
+        new GenericDAO<>(ResourceCategory.class).insert(new ResourceCategory("Education"));
+        new GenericDAO<>(ResourceCategory.class).insert(clothes);
+
+        assertRefused("No volunteer with id " + sara.getId() + ".", "HOURS", sara.getId());
+        assertRefused("No event with id 999.", "ATTENDANCE", 999);
+        assertRefused("No resource category with id 999.", "IMPACT", 999);
+        assertRefused("There is no impact measure for Clothes.", "IMPACT", clothes.getId());
+    }
+
+    private void assertRefused(String message, String kind, int targetId) {
+        assertEquals(message, assertThrows(IllegalArgumentException.class,
+                () -> facade.generateReport(kind, targetId, 0)).getMessage());
+    }
+
+    @Test
     void taxReportIsBuiltForADonorOnly() {
         donations.recordDonation("Online", sara, 250);
 
