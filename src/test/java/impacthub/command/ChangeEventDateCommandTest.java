@@ -115,6 +115,19 @@ class ChangeEventDateCommandTest {
     }
 
     @Test
+    void undoIsRefusedWhenSomeoneElseMovedTheEventSince() {
+        invoker.setCommand(new ChangeEventDateCommand(service, gala, NEW_DATE));
+        invoker.executeCommand();
+        LocalDateTime theirDate = NEW_DATE.plusDays(3);
+        service.changeDate(savedGala(), theirDate);
+
+        assertThrows(IllegalStateException.class, invoker::undoButtonWasPushed);
+
+        assertEquals(theirDate, savedGala().getDate());
+        assertEquals(1, invoker.getHistory().size());
+    }
+
+    @Test
     void redoOfADeletedEventFailsAndRemainsAvailableForRetry() {
         invoker.setCommand(new ChangeEventDateCommand(service, gala, NEW_DATE));
         invoker.executeCommand();
