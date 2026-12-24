@@ -5,13 +5,16 @@ import impacthub.beneficiary.DistributionService;
 import impacthub.command.Command;
 import impacthub.donation.DonationService;
 import impacthub.event.EventService;
+import impacthub.lookup.ResourceCategory;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
 import impacthub.people.Role;
+import impacthub.persistence.GenericDAO;
 import impacthub.volunteer.VolunteerService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDateTime;
 import java.time.Year;
 import java.util.List;
 
@@ -132,6 +135,25 @@ class AdminControllerTest {
         assertTrue(view.history.isEmpty());
         controller.undoLast();
         assertEquals("Nothing to undo.", view.message);
+    }
+
+    @Test
+    void everyReportKindIsShown() {
+        int year = Year.now().getValue();
+        Person sara = people.register("Donor", "Sara", "sara@mail.com", "01000000001", "pass");
+        Person ali = people.register("Volunteer", "Ali", "ali@mail.com", "01000000002", "pass");
+        int gala = new EventService().createEvent("Fundraiser", "Gala", LocalDateTime.now().plusDays(3), "Hall").getId();
+        int food = new GenericDAO<>(ResourceCategory.class).insert(new ResourceCategory("Food"));
+
+        controller.generateReport("TAX", sara.getId(), year);
+        assertTrue(view.report.startsWith("=== Tax statement " + year + " ==="));
+        controller.generateReport("HOURS", ali.getId(), 0);
+        assertTrue(view.report.startsWith("=== Volunteer hours: Ali ==="));
+        controller.generateReport("ATTENDANCE", gala, 0);
+        assertTrue(view.report.startsWith("=== Event attendance: Gala ==="));
+        controller.generateReport("IMPACT", food, 0);
+        assertTrue(view.report.startsWith("=== Impact summary: Food ==="));
+        assertEquals("", view.message);
     }
 
     @Test
