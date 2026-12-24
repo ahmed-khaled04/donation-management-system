@@ -27,6 +27,15 @@ public abstract class Event implements Serializable {
 
     public abstract String getType();
 
+    /** Events have no limit on attendees unless their type sets one. */
+    public boolean isFull() {
+        return false;
+    }
+
+    public boolean isRegistered(Person p) {
+        return contains(attendees, p);
+    }
+
     public void register(Person p) {
         if (!contains(attendees, p)) {
             attendees.add(p);

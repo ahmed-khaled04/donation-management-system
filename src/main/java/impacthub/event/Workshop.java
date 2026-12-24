@@ -20,6 +20,11 @@ public class Workshop extends Event {
         return "Workshop";
     }
 
+    @Override
+    public boolean isFull() {
+        return getAttendees().size() >= capacity;
+    }
+
     public int getCapacity() {
         return capacity;
     }
