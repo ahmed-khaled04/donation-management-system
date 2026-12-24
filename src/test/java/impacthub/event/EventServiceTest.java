@@ -47,6 +47,30 @@ class EventServiceTest {
     }
 
     @Test
+    void everyFactoryChecksTheDetailsBeforeCreating() {
+        for (EventFactory factory : List.of(new FundraiserFactory(), new WorkshopFactory(), new OutreachFactory())) {
+            Event event = factory.makeEvent("  Name ", DATE, " Hall ");
+            assertEquals("Name", event.getName());
+            assertEquals("Hall", event.getVenue());
+            assertEquals(DATE, event.getDate());
+            assertThrows(IllegalArgumentException.class, () -> factory.makeEvent(" ", DATE, "v"));
+            assertThrows(IllegalArgumentException.class, () -> factory.makeEvent("n", DATE, " "));
+            assertThrows(IllegalArgumentException.class, () -> factory.makeEvent("n", LocalDateTime.now().minusDays(1), "v"));
+        }
+    }
+
+    @Test
+    void servicePicksTheFactoryForTheChosenType() {
+        assertInstanceOf(Fundraiser.class, events.findById(gala.getId()));
+        assertInstanceOf(Workshop.class, service.createEvent("Workshop", "Java", DATE, "Lab"));
+        assertInstanceOf(Outreach.class, service.createEvent("Outreach", "Visit", DATE, "Giza"));
+
+        int saved = events.findAll().size();
+        assertThrows(IllegalArgumentException.class, () -> service.createEvent("Party", "n", DATE, "v"));
+        assertEquals(saved, events.findAll().size());
+    }
+
+    @Test
     void registeringTwiceIsRefusedAndCountsOnce() {
         service.registerAttendee(gala, sara);
         assertThrows(IllegalArgumentException.class,
