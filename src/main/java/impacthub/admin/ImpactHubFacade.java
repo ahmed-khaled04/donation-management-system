@@ -8,14 +8,18 @@ import impacthub.event.Event;
 import impacthub.event.EventService;
 import impacthub.event.EventStatus;
 import impacthub.event.ticket.Ticket;
+import impacthub.lookup.ResourceCategory;
 import impacthub.people.Donor;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
 import impacthub.people.Role;
 import impacthub.people.Volunteer;
 import impacthub.persistence.GenericDAO;
+import impacthub.report.EventAttendanceReport;
+import impacthub.report.ImpactSummaryReport;
 import impacthub.report.ReportGenerator;
 import impacthub.report.TaxStatementReport;
+import impacthub.report.VolunteerHoursReport;
 import impacthub.volunteer.VolunteerService;
 
 import java.time.LocalDateTime;
@@ -39,6 +43,7 @@ public class ImpactHubFacade {
 
     private final GenericDAO<Event> eventTable = new GenericDAO<>(Event.class);
     private final GenericDAO<Resource> resourceTable = new GenericDAO<>(Resource.class);
+    private final GenericDAO<ResourceCategory> categoryTable = new GenericDAO<>(ResourceCategory.class);
 
     public ImpactHubFacade(PersonService people, DonationService donations, EventService events,
                            VolunteerService volunteers, DistributionService distributions) {
@@ -109,19 +114,48 @@ public class ImpactHubFacade {
         return "Completed " + event.getName() + ".";
     }
 
-    /** kind "TAX": the tax statement of donor targetId for the given year. Every report is a ReportGenerator. */
+    /**
+     * Every report is a ReportGenerator. The kind decides what targetId means:
+     * "TAX" a donor (the only report that uses the year), "HOURS" a volunteer, "ATTENDANCE" an event and
+     * "IMPACT" a resource category, whose program is measured.
+     */
     public String generateReport(String kind, int targetId, int year) {
         return createReport(kind, targetId, year).generate();
     }
 
     private ReportGenerator createReport(String kind, int targetId, int year) {
-        if ("TAX".equals(kind)) {
-            if (!(people.findById(targetId) instanceof Donor donor)) {
-                throw new IllegalArgumentException("No donor with id " + targetId + ".");
+        switch (kind) {
+            case "TAX" -> {
+                if (!(people.findById(targetId) instanceof Donor donor)) {
+                    throw new IllegalArgumentException("No donor with id " + targetId + ".");
+                }
+                return new TaxStatementReport(donations, donor, year);
             }
-            return new TaxStatementReport(donations, donor, year);
+            case "HOURS" -> {
+                if (!(people.findById(targetId) instanceof Volunteer volunteer)) {
+                    throw new IllegalArgumentException("No volunteer with id " + targetId + ".");
+                }
+                return new VolunteerHoursReport(volunteer);
+            }
+            case "ATTENDANCE" -> {
+                Event event = eventTable.findById(targetId);
+                if (event == null) {
+                    throw new IllegalArgumentException("No event with id " + targetId + ".");
+                }
+                return new EventAttendanceReport(events, event);
+            }
+            case "IMPACT" -> {
+                ResourceCategory category = categoryTable.findById(targetId);
+                if (category == null) {
+                    throw new IllegalArgumentException("No resource category with id " + targetId + ".");
+                }
+                if (category.getProgram() == null) {
+                    throw new IllegalArgumentException("There is no impact measure for " + category.getName() + ".");
+                }
+                return new ImpactSummaryReport(distributions, category.getProgram());
+            }
+            default -> throw new IllegalArgumentException("Unknown report: " + kind + ".");
         }
-        throw new IllegalArgumentException("Unknown report: " + kind + ".");
     }
 
     /** role null lists everyone. */

@@ -126,6 +126,22 @@ public class EventController {
         }
     }
 
+    /** Only people registered for an ongoing event can be marked. */
+    public void markAttendance(int eventId, int personId) {
+        Event e = events.findById(eventId);
+        Person p = personService.findById(personId);
+        if (e == null || p == null) {
+            view.showMessage("Check the event id and person id.");
+            return;
+        }
+        try {
+            eventService.markAttendance(e, p);
+            view.showMessage(p.getName() + " attended " + e.getName() + ".");
+        } catch (IllegalArgumentException ex) {
+            view.showMessage(ex.getMessage());
+        }
+    }
+
     public void sellTicket(int eventId, int personId, List<String> extras) {
         Event e = events.findById(eventId);
         Person p = personService.findById(personId);

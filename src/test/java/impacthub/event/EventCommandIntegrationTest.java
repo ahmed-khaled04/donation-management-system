@@ -1,6 +1,7 @@
 package impacthub.event;
 
 import impacthub.TestDb;
+import impacthub.people.Person;
 import impacthub.people.PersonService;
 import impacthub.persistence.GenericDAO;
 import javafx.application.Platform;
@@ -85,6 +86,24 @@ class EventCommandIntegrationTest {
         assertEquals(EventStatus.COMPLETED, events.findById(gala.getId()).getStatus());
         controller.changeStatus(999, "START");
         assertEquals("No event with id 999.", view.lastMessage());
+    }
+
+    @Test
+    void attendanceIsMarkedOnceTheEventStarted() {
+        Person sara = new PersonService().register("Donor", "Sara", "sara@mail.com", "01000000001", "pass");
+        controller.registerAttendee(gala.getId(), sara.getId());
+        controller.markAttendance(gala.getId(), sara.getId());
+        assertEquals("Gala has not started, so attendance cannot be marked yet.", view.lastMessage());
+
+        controller.changeStatus(gala.getId(), "START");
+        controller.markAttendance(gala.getId(), sara.getId());
+        assertEquals("Sara attended Gala.", view.lastMessage());
+        assertEquals(1, events.findById(gala.getId()).getAttended().size());
+
+        controller.markAttendance(gala.getId(), sara.getId());
+        assertTrue(view.lastMessage().contains("already marked"));
+        controller.markAttendance(gala.getId(), 999);
+        assertEquals("Check the event id and person id.", view.lastMessage());
     }
 
     @Test

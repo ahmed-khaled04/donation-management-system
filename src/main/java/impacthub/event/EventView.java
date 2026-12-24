@@ -20,7 +20,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Events window: create events, list them, change dates and status, register people and sell tickets. */
+/** Events window: create events, list them, change dates and status, register people, mark attendance and sell tickets. */
 public class EventView implements View {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -87,6 +87,15 @@ public class EventView implements View {
                 showMessage("Please enter numbers for the event id and person id.");
             }
         });
+        Button attended = new Button("Mark attended");
+        attended.setOnAction(e -> {
+            try {
+                controller.markAttendance(Integer.parseInt(eventId.getText().trim()),
+                        Integer.parseInt(personId.getText().trim()));
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter numbers for the event id and person id.");
+            }
+        });
         CheckBox vip = new CheckBox("VIP seating");
         CheckBox meal = new CheckBox("Dinner");
         Button sell = new Button("Sell ticket");
@@ -129,7 +138,7 @@ public class EventView implements View {
                 load,
                 new Label("Existing event (use the event id)"), new HBox(8, eventId, newDate, change),
                 new HBox(8, new Label("Date changes"), undo, skipUndo, redo),
-                new HBox(8, personId, register), new HBox(8, vip, meal, sell, listTickets),
+                new HBox(8, personId, register, attended), new HBox(8, vip, meal, sell, listTickets),
                 new HBox(8, new Label("Status"), start, complete, cancel),
                 output);
         root.setStyle("-fx-padding: 10;");
