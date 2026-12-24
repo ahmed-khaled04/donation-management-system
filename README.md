@@ -1,6 +1,6 @@
 # Impact Hub: NGO Management System
 
-CSE336 Software Design Patterns, Phase 1. Java 25 · JavaFX 21 · SQLite · Maven
+CSE336 Software Design Patterns, Phase 2. Java 25 · JavaFX 21 · SQLite · Maven
 
 - Requirements and design: [docs/SRS.pdf](docs/SRS.pdf) (source: `docs/srs/SRS.html`)
 - Class diagram: [docs/class-diagram/](docs/class-diagram/)
