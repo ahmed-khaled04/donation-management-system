@@ -36,7 +36,7 @@ digraph G {
   }
   subgraph cluster_CTRL {
     label=<<FONT POINT-SIZE="15" COLOR="#706154"><B>CONTROLLER | MVC + ADMIN</B></FONT>>; fillcolor="#fff1e5"; color="#fad9bc"; margin=14;
-    BeneficiaryController [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c3a992"><TR><TD BGCOLOR="#fad9bc" STYLE="ROUNDED" CELLPADDING="4"><B>BeneficiaryController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-invoker: CommandInvoker<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+loadBeneficiaries(): void<BR ALIGN="LEFT"/>+recordDistribution(beneficiaryId: int, resourceId: int, quantity: int): void<BR ALIGN="LEFT"/>+showImpact(programType: String): void<BR ALIGN="LEFT"/>+undo(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    BeneficiaryController [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c3a992"><TR><TD BGCOLOR="#fad9bc" STYLE="ROUNDED" CELLPADDING="4"><B>BeneficiaryController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-invoker: CommandInvoker<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+loadBeneficiaries(): void<BR ALIGN="LEFT"/>+recordDistribution(beneficiaryId: int, resourceId: int, quantity: int): void<BR ALIGN="LEFT"/>+showImpact(programType: String): void<BR ALIGN="LEFT"/>+undo(): void<BR ALIGN="LEFT"/>+skipUndo(): void<BR ALIGN="LEFT"/>+redo(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   NotificationStrategy -> EmailStrategy [dir="back", arrowtail="empty", color="#36425c", style="dashed"];
   NotificationStrategy -> SmsStrategy [dir="back", arrowtail="empty", color="#36425c", style="dashed"];
