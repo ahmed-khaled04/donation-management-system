@@ -40,11 +40,10 @@ class EventServiceTest {
     }
 
     @Test
-    void factoryCreatesEachType() {
-        assertInstanceOf(Fundraiser.class, EventFactory.create("Fundraiser", "n", DATE, "v"));
-        assertInstanceOf(Workshop.class, EventFactory.create("Workshop", "n", DATE, "v"));
-        assertInstanceOf(Outreach.class, EventFactory.create("Outreach", "n", DATE, "v"));
-        assertThrows(IllegalArgumentException.class, () -> EventFactory.create("Party", "n", DATE, "v"));
+    void eachFactoryCreatesItsOwnType() {
+        assertInstanceOf(Fundraiser.class, new FundraiserFactory().makeEvent("n", DATE, "v"));
+        assertInstanceOf(Workshop.class, new WorkshopFactory().makeEvent("n", DATE, "v"));
+        assertInstanceOf(Outreach.class, new OutreachFactory().makeEvent("n", DATE, "v"));
     }
 
     @Test
