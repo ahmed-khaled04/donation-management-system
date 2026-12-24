@@ -120,7 +120,7 @@
   <div class="row l2"><span>3.8 Dashboard</span><span class="dots"></span><span class="pn" data-for="3.8 Dashboard">8</span></div>
   <div class="row l2"><span>3.9 Admin Page</span><span class="dots"></span><span class="pn" data-for="3.9 Admin Page">9</span></div>
   <div class="row l1"><span>4. Client Requirements</span><span class="dots"></span><span class="pn" data-for="4. Client Requirements">10</span></div>
-  <div class="row l1"><span>5. Non-Functional Requirements</span><span class="dots"></span><span class="pn" data-for="5. Non-Functional Requirements">10</span></div>
+  <div class="row l1"><span>5. Non-Functional Requirements</span><span class="dots"></span><span class="pn" data-for="5. Non-Functional Requirements">11</span></div>
   <div class="row l1"><span>6. System Design</span><span class="dots"></span><span class="pn" data-for="6. System Design">12</span></div>
   <div class="row l2"><span>6.1 Architecture - Model View Controller</span><span class="dots"></span><span class="pn" data-for="6.1 Architecture - Model View Controller">12</span></div>
   <div class="row l2"><span>6.2 Class Diagrams</span><span class="dots"></span><span class="pn" data-for="6.2 Class Diagrams">13</span></div>
@@ -141,9 +141,9 @@
 <section class="new-page">
 <h1>1. Introduction</h1>
 <h2>1.1 Purpose</h2>
-<p>This Software Requirements Specification (SRS) describes Impact Hub, a management system for a non-profit organization. It defines what the system must do, the quality attributes it must have, and how its object-oriented design uses design patterns to stay flexible, maintainable and reusable.</p>
+<p>This Software Requirements Specification (SRS) describes Impact Hub, a management system for a non-profit organization. It lists what the system must do and how well it must do it, then explains the design and the patterns that keep the code easy to change and reuse.</p>
 <p>The document is written for the course instructor and teaching assistants who evaluate the project, and for the six team members who build it. It covers Phases 1 and 2 of the CSE336 major task.</p>
-<p>The class diagrams and the Java code described here are the same design: every class in the diagrams exists in the code with the same attributes, operations and relationships.</p>
+<p>The class diagrams match the Java code. Every class in them exists in the code with the same attributes, operations and relationships.</p>
 
 <h2>1.2 Scope</h2>
 <p>Impact Hub supports the daily work of a non-profit: managing people and accounts, receiving donations, organizing events and volunteers, supporting beneficiaries and communicating with all of them. The project is delivered in two phases:</p>
@@ -186,7 +186,7 @@
 <!-- ============================ 2 ============================ -->
 <h1>2. Overall Description</h1>
 <h2>2.1 Product Perspective</h2>
-<p>Impact Hub is a new, self-contained desktop system. It is a Java application with a basic JavaFX interface: the application opens on a dashboard, and after logging in, staff and administrators open one window per module from it. Its data is kept in a local SQLite database file (<code>impacthub.db</code>) that is filled with sample data on the first run, so every feature can be demonstrated immediately. Payments and message delivery are simulated: no real card gateway, bank, e-mail server or SMS provider is contacted, and every delivered message is printed in the terminal with its channel.</p>
+<p>Impact Hub is a new, self-contained desktop system. It is a Java application with a basic JavaFX interface: the application opens on a dashboard, and after logging in, staff and administrators open one window per module from it. Its data is kept in a local SQLite database file (<code>impacthub.db</code>) that is filled with sample data on the first run, so there is something to demonstrate as soon as the application opens. Payments and message delivery are simulated: no real card gateway, bank, e-mail server or SMS provider is contacted, and every delivered message is printed in the terminal with its channel.</p>
 
 <h2>2.2 Product Functions</h2>
 <table>
@@ -363,7 +363,7 @@
 <!-- ============================ 4 / 5 ============================ -->
 <section class="new-page">
 <h1>4. Client Requirements</h1>
-<p>The brief lists the basic modules. The requirements below extend it with what the organization's staff, donors, volunteers and beneficiaries need on top of those modules. Each one is implemented in Phase 1 and traced to the classes that satisfy it.</p>
+<p>The brief only lists the basic modules. This section adds what the organization's staff, donors, volunteers and beneficiaries need beyond them. CR-01 to CR-16 date from Phase 1, and we added CR-17 to CR-20 in Phase 2. The last column names the classes that satisfy each requirement. Some Phase 1 requirements list Phase 2 classes, because those classes now do part of the work.</p>
 <table>
   <thead><tr><th class="id">ID</th><th>Client requirement</th><th style="width:34%">Satisfied by</th></tr></thead>
   <tbody>
@@ -383,6 +383,10 @@
     <tr><td>CR-14</td><td>Staff see the last 10 actions from all services in one place as they happen.</td><td>Observer: ActivityLogService, DashboardController, DashboardView</td></tr>
     <tr><td>CR-15</td><td>Nobody can use a service without logging in or signing up, and logging out closes what was open.</td><td>Session, DashboardController; Proxy: ProtectedViewProxy</td></tr>
     <tr><td>CR-16</td><td>Every wrong entry gets a clear message, and bad data never reaches the database.</td><td>Validation and the services</td></tr>
+    <tr><td>CR-17</td><td>Staff can undo a wrong event date, volunteer assignment, number of hours or distribution, and redo it if the undo was the mistake. An administrator can do the same with a new staff account.</td><td>Command: CommandInvoker and the concrete commands</td></tr>
+    <tr><td>CR-18</td><td>The administrator can generate a donor's yearly tax statement, a volunteer's hours, an event's attendance or the impact of a program without collecting the numbers by hand.</td><td>Template Method: ReportGenerator and its four reports; Facade: ImpactHubFacade</td></tr>
+    <tr><td>CR-19</td><td>Staff can assign a whole team of volunteers to an event in one action. If one of them cannot be assigned, nobody is.</td><td>Command: MacroCommand, AssignVolunteerCommand; VolunteerController</td></tr>
+    <tr><td>CR-20</td><td>People can only open what their role allows. The service windows are for staff and administrators. The admin page, where staff accounts are created, is for administrators only.</td><td>Proxy: ProtectedViewProxy; Role, Session, ImpactHubFacade</td></tr>
   </tbody>
 </table>
 
@@ -431,7 +435,7 @@
     <tr><td>No single inheritance</td><td>Every parent has at least two children and every interface at least two implementations, e.g. Person (5), Donation (3), DonationFactory (3), Event (3), EventFactory (3), EventState (4), Command (7), ReportGenerator (4), Receipt (2), ReceiptDecorator (2), Ticket (2), TicketDecorator (2), View (9), Observer (7), Subject (8), NotificationStrategy (5), ImpactEvaluationStrategy (2).</td></tr>
     <tr><td>Use interfaces</td><td>Subject, Observer, NotificationStrategy, ImpactEvaluationStrategy, Receipt, Ticket, View, Command and EventState are interfaces; clients depend on them rather than on concrete classes.</td></tr>
     <tr><td>Balanced relationships</td><td>The diagrams use association, aggregation, composition, generalization, realization and dependency.</td></tr>
-    <tr><td>No system class</td><td>There is no all-knowing "System" class; work is split across focused services, controllers and domain classes.</td></tr>
+    <tr><td>No system class</td><td>There is no "System" class that does everything. The work is split across services, controllers and domain classes.</td></tr>
     <tr><td>Diagram matches code</td><td>The diagrams and the code have the same 115 classes, and every operation in the diagrams exists in the code. This was checked automatically against the source.</td></tr>
   </tbody>
 </table>
@@ -527,7 +531,7 @@ public Donation recordDonation(String type, Donor donor, double amount) {
     people.update(donation.getDonor()); // save the new total set by StatsObserver
     return donation;
 }</pre>
-<p><b>Benefit.</b> Subjects only know the Observer interface, so a new reaction is one new observer; the activity log behind the dashboard was added this way, by giving each change a description and subscribing one new observer.</p>
+<p><b>Benefit.</b> Subjects only know the Observer interface, so a new reaction means writing one new observer. We added the activity log behind the dashboard this way: each change got a description, and one new observer was subscribed.</p>
 
 <h3>6.3.3 Decorator (Figure 4)</h3>
 <p><b>Problem.</b> Receipts and tickets need optional extras in any combination. A subclass for every combination would cause a class explosion.</p>
@@ -578,7 +582,7 @@ protected abstract Event createEvent(String name, LocalDateTime date, String ven
 protected Event createEvent(String name, LocalDateTime date, String venue) {
     return new Workshop(name, date, venue);
 }</pre>
-<p><b>Benefit.</b> The existing creators never change when a type is added: a new type is one product class, one factory and one line in the service's map.</p>
+<p><b>Benefit.</b> Adding a type takes one product class, one factory and one line in the service's map. The existing creators are not touched.</p>
 
 <h3>6.3.5 Singleton (Figure 6)</h3>
 <p><b>Problem.</b> Every service and controller must work on the same data. Several database connections would waste resources and could see different data.</p>
@@ -594,7 +598,7 @@ public static synchronized DatabaseManager getInstance() {
     }
     return instance;
 }</pre>
-<p><b>Benefit.</b> One global access point for data; the database file could be replaced by a database server by changing only this class.</p>
+<p><b>Benefit.</b> All data access goes through one object. To move from the database file to a database server, only this class would change.</p>
 
 <h3>6.3.6 State (Figures 8 and 9)</h3>
 <p><b>Problem.</b> What is allowed on an event depends on where it is in its life: people register before it starts, attendance is marked while it runs, and nothing changes after it ends. Checking the status with if statements in every method spreads these rules over the whole class.</p>
@@ -620,7 +624,7 @@ public void start() {
 public void complete() {
     event.setState(event.getCompletedState());
 }</pre>
-<p><b>Benefit.</b> All the rules of one status are in one class, and a wrong move is impossible from any window. Only the status is saved in the database; the state objects are created again when an event is loaded.</p>
+<p><b>Benefit.</b> The rules of a status are all in one class, so no window can make a move that the status forbids. Only the status is saved in the database. The state objects are created again when an event is loaded.</p>
 
 <h3>6.3.7 Adapter (Figure 10)</h3>
 <p><b>Problem.</b> The mail library and the SMS gateway have their own interfaces (<code>sendMail(address, subject, body)</code>, <code>sendText(phone, text)</code>), but the notification service only knows NotificationStrategy.</p>
@@ -639,7 +643,7 @@ public void complete() {
 public boolean send(Person to, Message msg) {
     return client.sendMail(to.getEmail(), msg.getSubject(), msg.getBody());
 }</pre>
-<p><b>Benefit.</b> A real provider can be connected by changing one adapter; NotificationService, the observers and the messages stay the same.</p>
+<p><b>Benefit.</b> To connect a real provider, only its adapter changes. NotificationService, the observers and the messages stay as they are.</p>
 
 <h3>6.3.8 Proxy (Figure 11)</h3>
 <p><b>Problem.</b> Only staff and administrators may open the service windows, and only administrators the admin page. Putting the check in every window would repeat it, and a new window could forget it.</p>
@@ -664,7 +668,7 @@ public void show() {
     }
     realView.show();
 }</pre>
-<p><b>Benefit.</b> The access rule is in one place, the windows stay simple, and a refused window is never created.</p>
+<p><b>Benefit.</b> The access rule is written once, and the windows contain no role checks of their own. A window that is refused is not even created.</p>
 
 <h3>6.3.9 Command (Figure 12)</h3>
 <p><b>Problem.</b> Staff make mistakes: a wrong date, volunteer, number of hours or quantity. To undo an action, the program must remember what was done and how to reverse it.</p>
@@ -702,7 +706,7 @@ public boolean undoButtonWasPushed() {
     redoStack.push(last);
     return true;
 }</pre>
-<p><b>Benefit.</b> Undo and redo work the same way in four windows, and a new undoable action is one new class.</p>
+<p><b>Benefit.</b> Undo and redo work the same way in all four windows that offer them. Making another action undoable means writing one new command class.</p>
 
 <h3>6.3.10 Template Method (Figure 13)</h3>
 <p><b>Problem.</b> All reports have the same structure (collect the data, then print a header, a body, perhaps a signature, and a footer), but each has different content. Writing each report separately would repeat the structure.</p>
@@ -725,7 +729,7 @@ public final String generate() {
     }
     return text.append(footer()).toString();
 }</pre>
-<p><b>Benefit.</b> Every report looks the same, no subclass can change the order of the steps, and a new report only writes its own content.</p>
+<p><b>Benefit.</b> All reports share one layout, because a subclass cannot change the order of the steps. A new report only has to supply its own content.</p>
 
 <h3>6.3.11 Facade (Figure 14)</h3>
 <p><b>Problem.</b> The admin page needs people, donations, events, volunteers and distributions at the same time. Without a facade its controller would depend on five services and know how to combine them.</p>
@@ -755,7 +759,7 @@ public String closeEvent(int eventId) {
     events.completeEvent(event);
     return "Completed " + event.getName() + ".";
 }</pre>
-<p><b>Benefit.</b> The admin page stays small, and a change in a service is handled in one class. The other windows can still use the services directly.</p>
+<p><b>Benefit.</b> The admin page stays small, and when a service changes, only the facade has to follow. The other windows can still use the services directly.</p>
 
 <h2>6.4 CRUD Lookup Tables</h2>
 <p>Reference values that change over time are not hard-coded. They are rows of lookup tables that staff and administrators maintain from the "Lookup tables" window.</p>
@@ -791,7 +795,7 @@ public String closeEvent(int eventId) {
 <!-- ============================ 7 ============================ -->
 <section class="new-page">
 <h1>7. Work Distribution</h1>
-<p>Each member owns a vertical slice of the system and the pattern used in it. Every one of the 115 classes is assigned to exactly one member; the history of the GitHub repository shows each member's commits.</p>
+<p>Each member owns a vertical slice of the system and the pattern used in it. Each of the 115 classes has one owner, and the history of the GitHub repository shows each member's commits.</p>
 <table>
   <thead><tr><th style="width:15%">Member</th><th style="width:9%">ID</th><th style="width:19%">Area</th><th style="width:15%">Patterns</th><th>Classes</th></tr></thead>
   <tbody>
@@ -834,7 +838,7 @@ public String closeEvent(int eventId) {
     <tr><td>Factory pattern</td><td>0.5</td><td>Figure 5</td><td>DonationFactory and EventFactory with their concrete creators and products</td><td>donation, event</td></tr>
     <tr><td>Singleton pattern</td><td>0.5</td><td>Figure 6</td><td>DatabaseManager (with GenericDAO)</td><td>persistence</td></tr>
     <tr><td>MVC</td><td>0.5</td><td>Figure 7</td><td>View and 8 views, 8 controllers, App</td><td>*View, *Controller in each module; App</td></tr>
-    <tr><td>Client requirements</td><td>0.5</td><td>-</td><td>Section 4 (CR-01 to CR-16)</td><td>-</td></tr>
+    <tr><td>Client requirements</td><td>0.5</td><td>-</td><td>Section 4 (CR-01 to CR-20)</td><td>-</td></tr>
     <tr><td>CRUD lookup tables</td><td>0.5</td><td>Figure 7</td><td>Skill, ResourceCategory, GenericDAO, LookupController, LookupView</td><td>lookup, people, persistence</td></tr>
   </tbody>
 </table>
