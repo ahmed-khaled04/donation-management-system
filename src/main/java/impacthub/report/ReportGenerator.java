@@ -4,7 +4,7 @@ import java.time.LocalDate;
 
 /**
  * Template Method pattern: generate() fixes the order of the steps; subclasses fill in the abstract steps
- * and may override the includeSignature() hook. Stub for Dahy (Phase 2: Template Method).
+ * and may override the includeSignature() hook.
  */
 public abstract class ReportGenerator {
     /** The template method: the same skeleton for every report. */

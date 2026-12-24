@@ -6,7 +6,7 @@ import impacthub.people.Donor;
 
 import java.util.List;
 
-/** One donor's donations in one year. Stub for Dahy (Phase 2: Template Method). */
+/** Template Method step implementation: one donor's donations in one year. */
 public class TaxStatementReport extends ReportGenerator {
     private final DonationService donationService;
     private final Donor donor;
