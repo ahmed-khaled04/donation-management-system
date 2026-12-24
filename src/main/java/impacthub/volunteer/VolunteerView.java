@@ -11,6 +11,7 @@ import javafx.scene.layout.HBox;
 import javafx.scene.layout.VBox;
 import javafx.stage.Stage;
 
+import java.util.Arrays;
 import java.util.List;
 
 /** Volunteers window: list volunteers, assign them, log hours and issue certificates. */
@@ -43,6 +44,27 @@ public class VolunteerView implements View {
             }
         });
 
+        TextField teamIds = new TextField();
+        teamIds.setPromptText("team volunteer ids, e.g. 3,4");
+        Button assignTeam = new Button("Assign team");
+        assignTeam.setOnAction(e -> {
+            try {
+                List<Integer> ids = Arrays.stream(teamIds.getText().split(","))
+                        .map(String::trim)
+                        .filter(text -> !text.isEmpty())
+                        .map(Integer::valueOf)
+                        .toList();
+                controller.assignTeam(ids, Integer.parseInt(eventId.getText().trim()), role.getText().trim());
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter numbers for the volunteer ids and event id.");
+            }
+        });
+
+        Button undo = new Button("Undo");
+        undo.setOnAction(e -> controller.undo());
+        Button redo = new Button("Redo");
+        redo.setOnAction(e -> controller.redo());
+
         TextField assignmentId = new TextField();
         assignmentId.setPromptText("assignment id");
         TextField hours = new TextField();
@@ -70,13 +92,14 @@ public class VolunteerView implements View {
         output.setPrefRowCount(14);
         VBox root = new VBox(8, load,
                 new Label("Assign to an event"), new HBox(8, volunteerId, eventId, role, assign),
+                new Label("Assign a team (uses the event id and role above)"), new HBox(8, teamIds, assignTeam),
                 new Label("Hours"), new HBox(8, assignmentId, hours, log),
-                certificate, output);
+                new HBox(8, undo, redo), certificate, output);
         root.setStyle("-fx-padding: 10;");
 
         Stage stage = new Stage();
         stage.setTitle("Volunteers");
-        stage.setScene(new Scene(root, 620, 520));
+        stage.setScene(new Scene(root, 620, 600));
         stage.show();
     }
 

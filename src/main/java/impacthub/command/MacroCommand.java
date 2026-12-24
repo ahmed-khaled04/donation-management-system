@@ -53,6 +53,11 @@ public final class MacroCommand implements Command {
         }
     }
 
+    /** True when a failed rollback or undo left only some of the child commands applied. */
+    public boolean isPartiallyApplied() {
+        return !pendingUndo.isEmpty() && pendingUndo.cardinality() < commands.size();
+    }
+
     @Override
     public String getDescription() {
         if (commands.isEmpty()) {
