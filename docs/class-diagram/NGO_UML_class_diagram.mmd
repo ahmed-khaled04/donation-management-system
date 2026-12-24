@@ -329,6 +329,7 @@ direction TB
             +complete() void
             +cancel() void
             +isFull() boolean
+            +isRegistered(p: Person) boolean
             +getStatus() EventStatus
             +setState(s: EventState) void
             +getPlannedState() EventState
@@ -636,10 +637,13 @@ direction TB
             +createEvent(type: String, name: String, date: DateTime, venue: String) void
             +changeDate(eventId: int, newDate: DateTime) void
             +registerAttendee(eventId: int, personId: int) void
+            +markAttendance(eventId: int, personId: int) void
             +sellTicket(eventId: int, personId: int, extras: List~String~) void
             +loadTickets(eventId: int) void
             +changeStatus(eventId: int, action: String) void
             +undo() void
+            +skipUndo() void
+            +redo() void
         }
 
         class BeneficiaryController {
@@ -648,6 +652,8 @@ direction TB
             +recordDistribution(beneficiaryId: int, resourceId: int, quantity: int) void
             +showImpact(programType: String) void
             +undo() void
+            +skipUndo() void
+            +redo() void
         }
 
         class VolunteerController {
@@ -658,6 +664,8 @@ direction TB
             +issueCertificate(volunteerId: int) void
             +assignTeam(volunteerIds: List~int~, eventId: int, role: String) void
             +undo() void
+            +skipUndo() void
+            +redo() void
         }
 
         class AdminController {
@@ -764,6 +772,7 @@ direction TB
             +executeCommand() void
             +undoButtonWasPushed() boolean
             +redoButtonWasPushed() boolean
+            +skipUndo() boolean
             +getHistory() List~Command~
         }
 
@@ -777,6 +786,7 @@ direction TB
             -commands: List~Command~
             +execute() void
             +undo() void
+            +isPartiallyApplied() boolean
             +getDescription() String
         }
 

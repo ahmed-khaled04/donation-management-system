@@ -119,16 +119,25 @@ public class AdminView implements View {
 
     private Tab reportsTab() {
         ComboBox<String> kind = new ComboBox<>();
-        kind.getItems().add("TAX");
+        kind.getItems().addAll("TAX", "HOURS", "ATTENDANCE", "IMPACT");
         kind.setValue("TAX");
         TextField targetId = new TextField();
         targetId.setPromptText("donor id");
         TextField year = new TextField(String.valueOf(Year.now().getValue()));
+        kind.setOnAction(e -> {
+            targetId.setPromptText(switch (kind.getValue()) {
+                case "HOURS" -> "volunteer id";
+                case "ATTENDANCE" -> "event id";
+                case "IMPACT" -> "resource category id";
+                default -> "donor id";
+            });
+            year.setDisable(!"TAX".equals(kind.getValue())); // only the tax statement covers one year
+        });
         Button generate = new Button("Generate");
         generate.setOnAction(e -> {
             try {
                 controller.generateReport(kind.getValue(), Integer.parseInt(targetId.getText().trim()),
-                        Integer.parseInt(year.getText().trim()));
+                        year.isDisabled() ? 0 : Integer.parseInt(year.getText().trim()));
             } catch (NumberFormatException ex) {
                 showMessage("Please enter numbers for the id and the year.");
             }
