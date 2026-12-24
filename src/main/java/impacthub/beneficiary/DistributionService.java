@@ -38,11 +38,13 @@ public class DistributionService implements Subject {
             throw new IllegalArgumentException("No distribution with id " + d.getId() + ".");
         }
         Resource r = d.getResource();
-        // d keeps the stock it was recorded with, so add to the latest saved stock instead
+        // d keeps an old copy of the resource, so change the saved one: its stock or category name may be newer
         Resource saved = resources.findById(r.getId());
-        int stock = saved == null ? r.getStockQuantity() : saved.getStockQuantity();
-        r.setStockQuantity(stock + d.getQuantity());
-        resources.update(r);
+        if (saved != null) {
+            saved.setStockQuantity(saved.getStockQuantity() + d.getQuantity());
+            resources.update(saved);
+            r.setStockQuantity(saved.getStockQuantity());
+        }
         notifyObservers(new ChangeEvent("DISTRIBUTION_CANCELLED", d,
                 "Cancelled giving " + d.getQuantity() + " " + r.getUnit() + " of " + r.getName()
                         + " to " + d.getBeneficiary().getName()));
