@@ -44,6 +44,11 @@ public class BeneficiaryView implements View {
             }
         });
 
+        Button undo = new Button("Undo");
+        undo.setOnAction(e -> controller.undo());
+        Button redo = new Button("Redo");
+        redo.setOnAction(e -> controller.redo());
+
         ComboBox<String> program = new ComboBox<>();
         program.getItems().addAll("Food", "Education");
         program.setValue("Food");
@@ -54,6 +59,7 @@ public class BeneficiaryView implements View {
         output.setPrefRowCount(14);
         VBox root = new VBox(8, load,
                 new Label("Distribution"), new HBox(8, beneficiaryId, resourceId, quantity, give),
+                new HBox(8, undo, redo),
                 new Label("Program impact"), new HBox(8, program, impact),
                 output);
         root.setStyle("-fx-padding: 10;");
