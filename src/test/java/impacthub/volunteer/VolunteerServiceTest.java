@@ -3,6 +3,7 @@ package impacthub.volunteer;
 import impacthub.TestDb;
 import impacthub.event.Event;
 import impacthub.event.EventService;
+import impacthub.observer.ChangeEvent;
 import impacthub.people.PersonService;
 import impacthub.people.Skill;
 import impacthub.people.Volunteer;
@@ -13,6 +14,8 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -91,6 +94,130 @@ class VolunteerServiceTest {
         Event other = new EventService().createEvent("Outreach", "Visit", LocalDateTime.now().plusDays(30), "Giza");
         service.assign(ali, event, "Helper");
         assertDoesNotThrow(() -> service.assign(ali, other, "Helper"));
+    }
+
+    @Test
+    void unassigningDeletesOnlyThatAssignment() {
+        Volunteer mona = (Volunteer) people.register("Volunteer", "Mona", "mona@mail.com", "01000000000", "pass");
+        Assignment removed = service.assign(ali, event, "Helper");
+        Assignment kept = service.assign(mona, event, "Driver");
+
+        service.unassign(removed);
+
+        assertEquals(List.of(kept.getId()),
+                service.getAssignmentsByEvent(event).stream().map(Assignment::getId).toList());
+    }
+
+    @Test
+    void anUnassignedVolunteerCanBeAssignedAgain() {
+        service.unassign(service.assign(ali, event, "Helper"));
+        assertDoesNotThrow(() -> service.assign(ali, event, "Helper"));
+        assertEquals(1, service.getAssignmentsByEvent(event).size());
+    }
+
+    @Test
+    void unassigningTwiceIsRefused() {
+        Assignment a = service.assign(ali, event, "Helper");
+        service.unassign(a);
+        assertThrows(IllegalArgumentException.class, () -> service.unassign(a));
+    }
+
+    @Test
+    void unassigningIsRefusedWhileHoursAreLoggedEvenFromAnOlderCopy() {
+        Assignment older = service.assign(ali, event, "Helper");
+        service.logHours(assignments.findById(older.getId()), 4);
+
+        assertThrows(IllegalArgumentException.class, () -> service.unassign(older));
+        assertEquals(4, assignments.findById(older.getId()).getHoursWorked());
+        assertEquals(4, savedHours(ali));
+    }
+
+    @Test
+    void removingHoursTakesThemOffTheAssignmentAndTheVolunteer() {
+        Event other = new EventService().createEvent("Outreach", "Visit", LocalDateTime.now().plusDays(30), "Giza");
+        service.logHours(service.assign(ali, other, "Helper"), 2);
+        Assignment a = service.assign(ali, event, "Helper");
+        service.logHours(a, 4);
+        service.logHours(a, 1.5);
+
+        service.removeHours(a, 1.5);
+
+        assertEquals(4, a.getHoursWorked());
+        assertEquals(4, assignments.findById(a.getId()).getHoursWorked());
+        assertEquals(6, savedHours(ali));
+    }
+
+    @Test
+    void removingHoursFromAnOlderCopyKeepsHoursLoggedSince() {
+        Assignment older = service.assign(ali, event, "Helper");
+        service.logHours(older, 4);
+        service.logHours(assignments.findById(older.getId()), 3);
+
+        service.removeHours(older, 4);
+
+        assertEquals(3, assignments.findById(older.getId()).getHoursWorked());
+        assertEquals(3, savedHours(ali));
+    }
+
+    @Test
+    void removingEveryDecimalEntryLeavesExactlyZeroSoTheVolunteerCanBeUnassigned() {
+        Assignment a = service.assign(ali, event, "Helper");
+        service.logHours(a, 0.1);
+        service.logHours(a, 0.2);
+        service.removeHours(a, 0.2);
+        service.removeHours(a, 0.1);
+
+        assertEquals(0, assignments.findById(a.getId()).getHoursWorked());
+        assertEquals(0, savedHours(ali));
+        assertDoesNotThrow(() -> service.unassign(a));
+    }
+
+    @ParameterizedTest
+    @ValueSource(doubles = {0, -1, 4.5, 25, Double.NaN, Double.POSITIVE_INFINITY})
+    void refusesToRemoveInvalidHoursOrMoreThanWereLogged(double hours) {
+        Assignment a = service.assign(ali, event, "Helper");
+        service.logHours(a, 4);
+        assertThrows(IllegalArgumentException.class, () -> service.removeHours(a, hours));
+        assertEquals(4, assignments.findById(a.getId()).getHoursWorked());
+        assertEquals(4, savedHours(ali));
+    }
+
+    @Test
+    void removingHoursForADeletedVolunteerIsRefusedAndSavesNothing() {
+        Assignment a = service.assign(ali, event, "Helper");
+        service.logHours(a, 4);
+        people.delete(ali.getId());
+
+        assertThrows(IllegalArgumentException.class, () -> service.removeHours(a, 4));
+        assertEquals(4, assignments.findById(a.getId()).getHoursWorked());
+    }
+
+    @Test
+    void removingHoursFromADeletedAssignmentIsRefusedAndKeepsTheTotal() {
+        Assignment a = service.assign(ali, event, "Helper");
+        service.logHours(a, 4);
+        assignments.delete(a.getId());
+
+        assertThrows(IllegalArgumentException.class, () -> service.removeHours(a, 4));
+        assertEquals(4, savedHours(ali));
+    }
+
+    @Test
+    void undoingTellsTheObservers() {
+        Assignment a = service.assign(ali, event, "Helper");
+        service.logHours(a, 4);
+        List<ChangeEvent> changes = new ArrayList<>();
+        service.registerObserver((source, change) -> changes.add(change));
+
+        service.removeHours(a, 4);
+        service.unassign(a);
+
+        assertEquals(List.of("HOURS_REMOVED", "VOLUNTEER_UNASSIGNED"),
+                changes.stream().map(ChangeEvent::getType).toList());
+        assertSame(a, changes.get(0).getPayload());
+        assertSame(a, changes.get(1).getPayload());
+        assertEquals("Removed 4.0 h from Ali", changes.get(0).getDescription());
+        assertEquals("Unassigned Ali from Training", changes.get(1).getDescription());
     }
 
     @Test

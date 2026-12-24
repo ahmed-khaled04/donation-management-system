@@ -6,16 +6,19 @@ import impacthub.observer.Observer;
 import impacthub.observer.Subject;
 import impacthub.people.Person;
 import impacthub.people.Session;
+import impacthub.people.Role;
+import impacthub.security.ProtectedViewProxy;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Supplier;
 
-/** Decides what the dashboard shows and guards the services: nothing opens until someone is logged in. */
+/** Decides what the dashboard shows and opens management windows only for staff and admins. */
 public class DashboardController implements Observer {
     private final DashboardView view;
     private final Session session;
     private final ActivityLogService activityLog;
-    private boolean wasLoggedIn;
+    private Person previousUser;
 
     public DashboardController(DashboardView view, Session session, ActivityLogService activityLog) {
         this.view = view;
@@ -32,23 +35,23 @@ public class DashboardController implements Observer {
 
     public void refresh() {
         boolean loggedIn = session.isLoggedIn();
-        if (loggedIn != wasLoggedIn) {
+        Person user = session.getCurrentUser();
+        if (user != previousUser) {
             // Windows opened by the previous state must not stay usable (for example after logging out).
             view.closeOtherWindows();
-            wasLoggedIn = loggedIn;
+            previousUser = user;
         }
-        Person user = session.getCurrentUser();
         view.showAccount(user);
         view.showActivity(loggedIn ? activityLog.getRecent() : List.of());
     }
 
     public void openService(Supplier<View> service) {
-        if (!session.isLoggedIn()) {
-            view.showMessage("Please log in or sign up first.");
-            return;
-        }
-        view.showMessage("");
-        service.get().show();
+        new ProtectedViewProxy(() -> {
+            view.showMessage("");
+            return service.get();
+        }, session, Set.of(Role.STAFF, Role.ADMIN), () -> view.showMessage(session.isLoggedIn()
+                ? "Only staff and admins can open management services."
+                : "Please log in or sign up first.")).show();
     }
 
     public void openAuth(Runnable openWindow) {
