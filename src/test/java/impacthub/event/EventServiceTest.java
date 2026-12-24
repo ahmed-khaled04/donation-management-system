@@ -40,11 +40,34 @@ class EventServiceTest {
     }
 
     @Test
-    void factoryCreatesEachType() {
-        assertInstanceOf(Fundraiser.class, EventFactory.create("Fundraiser", "n", DATE, "v"));
-        assertInstanceOf(Workshop.class, EventFactory.create("Workshop", "n", DATE, "v"));
-        assertInstanceOf(Outreach.class, EventFactory.create("Outreach", "n", DATE, "v"));
-        assertThrows(IllegalArgumentException.class, () -> EventFactory.create("Party", "n", DATE, "v"));
+    void eachFactoryCreatesItsOwnType() {
+        assertInstanceOf(Fundraiser.class, new FundraiserFactory().makeEvent("n", DATE, "v"));
+        assertInstanceOf(Workshop.class, new WorkshopFactory().makeEvent("n", DATE, "v"));
+        assertInstanceOf(Outreach.class, new OutreachFactory().makeEvent("n", DATE, "v"));
+    }
+
+    @Test
+    void everyFactoryChecksTheDetailsBeforeCreating() {
+        for (EventFactory factory : List.of(new FundraiserFactory(), new WorkshopFactory(), new OutreachFactory())) {
+            Event event = factory.makeEvent("  Name ", DATE, " Hall ");
+            assertEquals("Name", event.getName());
+            assertEquals("Hall", event.getVenue());
+            assertEquals(DATE, event.getDate());
+            assertThrows(IllegalArgumentException.class, () -> factory.makeEvent(" ", DATE, "v"));
+            assertThrows(IllegalArgumentException.class, () -> factory.makeEvent("n", DATE, " "));
+            assertThrows(IllegalArgumentException.class, () -> factory.makeEvent("n", LocalDateTime.now().minusDays(1), "v"));
+        }
+    }
+
+    @Test
+    void servicePicksTheFactoryForTheChosenType() {
+        assertInstanceOf(Fundraiser.class, events.findById(gala.getId()));
+        assertInstanceOf(Workshop.class, service.createEvent("Workshop", "Java", DATE, "Lab"));
+        assertInstanceOf(Outreach.class, service.createEvent("Outreach", "Visit", DATE, "Giza"));
+
+        int saved = events.findAll().size();
+        assertThrows(IllegalArgumentException.class, () -> service.createEvent("Party", "n", DATE, "v"));
+        assertEquals(saved, events.findAll().size());
     }
 
     @Test
