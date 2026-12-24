@@ -58,6 +58,7 @@ class EventServiceTest {
     @Test
     void onlyRegisteredPeopleCanBeMarkedAsAttended() {
         service.registerAttendee(gala, sara);
+        service.startEvent(gala);
         service.markAttendance(gala, sara);
         assertThrows(IllegalArgumentException.class, () -> service.markAttendance(gala, omar));
         List<Person> attended = events.findById(gala.getId()).getAttended();
@@ -142,5 +143,56 @@ class EventServiceTest {
         Event saved = events.findById(gala.getId());
         assertEquals(DATE.plusDays(1), saved.getDate());
         assertEquals("New Hall", saved.getVenue());
+    }
+
+    @Test
+    void theStateIsRestoredWhenAnEventIsLoaded() {
+        service.registerAttendee(gala, sara);
+        service.startEvent(events.findById(gala.getId()));
+
+        Event ongoing = events.findById(gala.getId());
+        assertEquals(EventStatus.ONGOING, ongoing.getStatus());
+        assertThrows(IllegalArgumentException.class, () -> service.registerAttendee(ongoing, omar));
+        service.markAttendance(ongoing, sara);
+        service.completeEvent(ongoing);
+
+        Event completed = events.findById(gala.getId());
+        assertEquals(EventStatus.COMPLETED, completed.getStatus());
+        assertEquals(1, completed.getAttended().size());
+        assertThrows(IllegalArgumentException.class, () -> service.cancelEvent(completed));
+    }
+
+    @Test
+    void refusedActionsSaveNothingAndTellNobody() {
+        service.cancelEvent(gala);
+        List<String> changes = new ArrayList<>();
+        service.registerObserver((source, change) -> changes.add(change.getType()));
+
+        assertThrows(IllegalArgumentException.class, () -> service.startEvent(gala));
+        assertThrows(IllegalArgumentException.class, () -> service.completeEvent(gala));
+        assertThrows(IllegalArgumentException.class, () -> service.cancelEvent(gala));
+        assertThrows(IllegalArgumentException.class, () -> service.sellTicket(gala, sara, List.of()));
+        assertThrows(IllegalArgumentException.class, () -> service.changeDate(gala, DATE.plusDays(1)));
+
+        assertTrue(changes.isEmpty());
+        assertTrue(service.getTicketsByEvent(gala).isEmpty());
+        Event saved = events.findById(gala.getId());
+        assertEquals(EventStatus.CANCELLED, saved.getStatus());
+        assertEquals(DATE, saved.getDate());
+        assertTrue(saved.getAttendees().isEmpty());
+    }
+
+    @Test
+    void everyStatusChangeTellsTheObservers() {
+        List<String> changes = new ArrayList<>();
+        service.registerObserver((source, change) -> changes.add(change.getType() + ": " + change.getDescription()));
+
+        service.startEvent(gala);
+        service.completeEvent(gala);
+        service.cancelEvent(service.createEvent("Outreach", "Visit", DATE, "Giza"));
+
+        assertEquals("EVENT_ONGOING: Started Gala", changes.get(0));
+        assertEquals("EVENT_COMPLETED: Completed Gala", changes.get(1));
+        assertEquals("EVENT_CANCELLED: Cancelled Visit", changes.get(3));
     }
 }

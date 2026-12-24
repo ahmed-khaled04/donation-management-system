@@ -53,6 +53,27 @@ public class EventController {
         }
     }
 
+    /** action: "START", "COMPLETE" or "CANCEL". The event's current state decides whether it is allowed. */
+    public void changeStatus(int eventId, String action) {
+        Event e = events.findById(eventId);
+        if (e == null) {
+            view.showMessage("No event with id " + eventId + ".");
+            return;
+        }
+        try {
+            switch (action) {
+                case "START" -> eventService.startEvent(e);
+                case "COMPLETE" -> eventService.completeEvent(e);
+                case "CANCEL" -> eventService.cancelEvent(e);
+                default -> throw new IllegalArgumentException("Unknown action: " + action + ".");
+            }
+            view.showMessage(e.getName() + " is now " + e.getStatus().name().toLowerCase() + ".");
+            loadEvents();
+        } catch (IllegalArgumentException ex) {
+            view.showMessage(ex.getMessage());
+        }
+    }
+
     public void undo() {
         List<Command> history = invoker.getHistory();
         if (history.isEmpty()) {

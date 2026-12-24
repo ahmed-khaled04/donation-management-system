@@ -15,7 +15,7 @@ import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-/** The Events window's date changes through the real controller and command invoker. */
+/** The Events window's date and status changes through the real controller and command invoker. */
 class EventCommandIntegrationTest {
     private static class CapturingView extends EventView {
         final List<String> messages = new ArrayList<>();
@@ -68,6 +68,33 @@ class EventCommandIntegrationTest {
         view = new CapturingView(service, people);
         controller = new EventController(view, service, people);
         gala = service.createEvent("Fundraiser", "Gala", ORIGINAL, "Hall");
+    }
+
+    @Test
+    void statusButtonsMoveTheEventAndExplainRefusals() {
+        controller.changeStatus(gala.getId(), "COMPLETE");
+        assertEquals("Gala has not started, so it cannot be completed.", view.lastMessage());
+
+        controller.changeStatus(gala.getId(), "START");
+        assertEquals("Gala is now ongoing.", view.lastMessage());
+        controller.changeStatus(gala.getId(), "COMPLETE");
+        assertEquals("Gala is now completed.", view.lastMessage());
+        controller.changeStatus(gala.getId(), "CANCEL");
+        assertEquals("Gala is already completed.", view.lastMessage());
+
+        assertEquals(EventStatus.COMPLETED, events.findById(gala.getId()).getStatus());
+        controller.changeStatus(999, "START");
+        assertEquals("No event with id 999.", view.lastMessage());
+    }
+
+    @Test
+    void aDateChangeCannotBeUndoneOnceTheEventStarted() {
+        controller.changeDate(gala.getId(), MOVED);
+        controller.changeStatus(gala.getId(), "START");
+        controller.undo();
+
+        assertTrue(view.lastMessage().startsWith("Cannot undo: Gala has already started"));
+        assertEquals(MOVED, savedDate());
     }
 
     @Test

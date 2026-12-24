@@ -101,6 +101,10 @@ public class ImpactHubFacade {
             events.cancelEvent(event);
             return "Cancelled " + event.getName() + ".";
         }
+        // only an ongoing event can be completed, so start one that nobody started
+        if (event.getStatus() == EventStatus.PLANNED) {
+            events.startEvent(event);
+        }
         events.completeEvent(event);
         return "Completed " + event.getName() + ".";
     }
