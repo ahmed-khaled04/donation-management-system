@@ -2,6 +2,7 @@ package impacthub.command;
 
 import org.junit.jupiter.api.Test;
 
+import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -176,6 +177,33 @@ class CommandInvokerTest {
         assertTrue(invoker.redoButtonWasPushed());
         assertEquals(List.of(third, second, first), invoker.getHistory());
         assertFalse(invoker.redoButtonWasPushed());
+    }
+
+    @Test
+    void aCommandThatCannotBeUndoneCanBeSkippedToReachOlderOnes() {
+        CommandInvoker invoker = new CommandInvoker();
+        assertFalse(invoker.skipUndo());
+        List<String> undone = new ArrayList<>();
+        Command older = new Command() {
+            @Override public void execute() { }
+            @Override public void undo() { undone.add("older"); }
+            @Override public String getDescription() { return "older"; }
+        };
+        Command stuck = new Command() {
+            @Override public void execute() { }
+            @Override public void undo() { throw new IllegalStateException("stuck"); }
+            @Override public String getDescription() { return "stuck"; }
+        };
+        invoker.setCommand(older);
+        invoker.executeCommand();
+        invoker.setCommand(stuck);
+        invoker.executeCommand();
+        assertThrows(IllegalStateException.class, invoker::undoButtonWasPushed);
+
+        assertTrue(invoker.skipUndo());
+        assertTrue(invoker.undoButtonWasPushed());
+
+        assertEquals(List.of("older"), undone);
     }
 
     @Test

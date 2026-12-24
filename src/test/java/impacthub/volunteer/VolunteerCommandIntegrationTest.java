@@ -117,6 +117,22 @@ class VolunteerCommandIntegrationTest {
     }
 
     @Test
+    void hoursOfADeletedVolunteerCanBeSkippedToUndoOlderActions() {
+        controller.assign(mona.getId(), training.getId(), "Helper");
+        controller.assign(ali.getId(), training.getId(), "Helper");
+        controller.logHours(saved().get(1).getId(), 2);
+        people.delete(ali.getId());
+        controller.undo();
+        assertTrue(view.said("Cannot undo: "));
+
+        controller.skipUndo(); // the hours
+        controller.skipUndo(); // Ali's assignment, which still has those hours
+        controller.undo();
+
+        assertEquals(List.of(ali.getId()), saved().stream().map(a -> a.getVolunteer().getId()).toList());
+    }
+
+    @Test
     void aTeamIsAssignedUndoneAndRedoneAsOneAction() {
         controller.assignTeam(List.of(ali.getId(), mona.getId()), training.getId(), "Helper");
         assertEquals(2, view.shown.size());
@@ -158,6 +174,7 @@ class VolunteerCommandIntegrationTest {
 
         controller.logHours(saved().get(0).getId(), 1);
         controller.redo();
+        controller.skipUndo();
         assertEquals(0, savedTotal(mona));
         assertTrue(view.said("A team change is only partly applied."));
 

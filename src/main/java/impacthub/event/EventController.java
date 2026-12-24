@@ -65,8 +65,16 @@ public class EventController {
             loadEvents();
         } catch (IllegalArgumentException | IllegalStateException ex) {
             // for example the old date is in the past by now
-            view.showMessage("Cannot undo: " + ex.getMessage());
+            view.showMessage("Cannot undo: " + ex.getMessage() + " Press Skip undo to keep it and undo older actions.");
         }
+    }
+
+    /** Leaves the last action as it is, so the older ones can still be undone. */
+    public void skipUndo() {
+        List<Command> history = invoker.getHistory();
+        view.showMessage(invoker.skipUndo()
+                ? "Skipped, not undone: " + history.get(0).getDescription()
+                : "Nothing to skip.");
     }
 
     public void redo() {

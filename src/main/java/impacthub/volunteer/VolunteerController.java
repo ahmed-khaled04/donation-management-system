@@ -133,11 +133,22 @@ public class VolunteerController {
             view.showMessage("Undone: " + target.getDescription());
         } catch (IllegalArgumentException | IllegalStateException ex) {
             view.showMessage(incompleteTeam() == null
-                    ? "Cannot undo: " + ex.getMessage()
+                    ? "Cannot undo: " + ex.getMessage() + " Press Skip undo to keep it and undo older actions."
                     : "Undo stopped part way: " + ex.getMessage() + " Part of the team is still assigned."
                             + " Fix the problem and press Undo again.");
         }
         refresh(eventOf.get(target));
+    }
+
+    /** Leaves the last action as it is, so the older ones can still be undone. */
+    public void skipUndo() {
+        if (blockedByIncompleteTeam()) {
+            return;
+        }
+        List<Command> history = invoker.getHistory();
+        view.showMessage(invoker.skipUndo()
+                ? "Skipped, not undone: " + history.get(0).getDescription()
+                : "Nothing to skip.");
     }
 
     public void redo() {

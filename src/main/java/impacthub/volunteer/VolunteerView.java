@@ -62,6 +62,8 @@ public class VolunteerView implements View {
 
         Button undo = new Button("Undo");
         undo.setOnAction(e -> controller.undo());
+        Button skipUndo = new Button("Skip undo");
+        skipUndo.setOnAction(e -> controller.skipUndo());
         Button redo = new Button("Redo");
         redo.setOnAction(e -> controller.redo());
 
@@ -94,7 +96,7 @@ public class VolunteerView implements View {
                 new Label("Assign to an event"), new HBox(8, volunteerId, eventId, role, assign),
                 new Label("Assign a team (uses the event id and role above)"), new HBox(8, teamIds, assignTeam),
                 new Label("Hours"), new HBox(8, assignmentId, hours, log),
-                new HBox(8, undo, redo), certificate, output);
+                new HBox(8, undo, skipUndo, redo), certificate, output);
         root.setStyle("-fx-padding: 10;");
 
         Stage stage = new Stage();
