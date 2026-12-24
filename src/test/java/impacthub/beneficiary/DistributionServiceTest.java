@@ -99,6 +99,19 @@ class DistributionServiceTest {
     }
 
     @Test
+    void cancellingKeepsACategoryRenamedSinceTheDistribution() {
+        Distribution d = service.recordDistribution(fatma, rice, 10);
+        Resource saved = resources.findById(rice.getId());
+        saved.getCategory().setName("Nutrition");
+        resources.update(saved);
+
+        service.cancelDistribution(d);
+
+        assertEquals("Nutrition", resources.findById(rice.getId()).getCategory().getName());
+        assertEquals(200, resources.findById(rice.getId()).getStockQuantity());
+    }
+
+    @Test
     void cancellingTwiceIsRefusedAndRestoresTheStockOnce() {
         Distribution d = service.recordDistribution(fatma, rice, 10);
         service.cancelDistribution(d);
