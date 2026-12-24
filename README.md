@@ -61,6 +61,6 @@ close the app and delete that database file.
 | `admin` (Phase 2: Facade, admin page) | Sais (@saifeldinsais) |
 | `notification.adapters` (Phase 2: Adapter) | Khaled (@ahmed-khaled04) |
 | `report` (Phase 2: Template Method) | Dahy (@Mohamed-Dahy) |
-| `event` states (Phase 2: State) | Seif (@seif-elden) |
+| `event.state` (Phase 2: State) | Seif (@seif-elden) |
 | `command` (Phase 2: Command) | Yousef (@YoussifSameh2004) |
 | `security` and roles (Phase 2: Proxy) | Tobgi (@tob-git) |
