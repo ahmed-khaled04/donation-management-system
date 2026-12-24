@@ -16,6 +16,8 @@ import java.util.List;
 /** Assigns volunteers to events, tracks their hours and issues certificates. */
 public class VolunteerService implements Subject {
     private static final double MAX_HOURS_PER_ENTRY = 24;
+    /** Adding and subtracting doubles leaves tiny differences, so anything smaller than this counts as zero. */
+    private static final double HOURS_TOLERANCE = 1e-6;
 
     private final List<Observer> observers = new ArrayList<>();
     private final GenericDAO<Assignment> assignments = new GenericDAO<>(Assignment.class);
@@ -35,6 +37,18 @@ public class VolunteerService implements Subject {
         return a;
     }
 
+    /** Undoes an assignment. Refused while it still has hours, so worked hours are never lost. */
+    public void unassign(Assignment a) {
+        // a may be an older copy, so check the hours on the saved assignment
+        if (requireSaved(a).getHoursWorked() > 0) {
+            throw new IllegalArgumentException(a.getVolunteer().getName() + " has hours logged at "
+                    + a.getEvent().getName() + ". Remove the hours first.");
+        }
+        assignments.delete(a.getId());
+        notifyObservers(new ChangeEvent("VOLUNTEER_UNASSIGNED", a,
+                "Unassigned " + a.getVolunteer().getName() + " from " + a.getEvent().getName()));
+    }
+
     public void logHours(Assignment a, double hours) {
         Validation.requirePositive(hours, MAX_HOURS_PER_ENTRY, "Hours");
         // check the volunteer first, so nothing is half saved if they were deleted
@@ -47,6 +61,38 @@ public class VolunteerService implements Subject {
         v.setTotalHours(v.getTotalHours() + hours);
         people.update(v);
         notifyObservers(new ChangeEvent("HOURS_LOGGED", a, "Logged " + hours + " h for " + v.getName()));
+    }
+
+    /** Undoes logged hours: takes them off the assignment and off the volunteer's total. */
+    public void removeHours(Assignment a, double hours) {
+        Validation.requirePositive(hours, MAX_HOURS_PER_ENTRY, "Hours");
+        // a may be an older copy, so subtract from the saved hours
+        double logged = requireSaved(a).getHoursWorked();
+        if (hours > logged + HOURS_TOLERANCE) {
+            throw new IllegalArgumentException("Cannot remove " + hours + " h, only " + logged + " h are logged.");
+        }
+        // check the volunteer before saving, so nothing is half saved if they were deleted
+        if (!(people.findById(a.getVolunteer().getId()) instanceof Volunteer v)) {
+            throw new IllegalArgumentException(a.getVolunteer().getName() + " no longer exists, so hours cannot be removed.");
+        }
+        a.setHoursWorked(subtractHours(logged, hours));
+        assignments.update(a);
+        v.setTotalHours(subtractHours(v.getTotalHours(), hours));
+        people.update(v);
+        notifyObservers(new ChangeEvent("HOURS_REMOVED", a, "Removed " + hours + " h from " + v.getName()));
+    }
+
+    private Assignment requireSaved(Assignment a) {
+        Assignment saved = assignments.findById(a.getId());
+        if (saved == null) {
+            throw new IllegalArgumentException("No assignment with id " + a.getId() + ".");
+        }
+        return saved;
+    }
+
+    private static double subtractHours(double from, double hours) {
+        double left = from - hours;
+        return left < HOURS_TOLERANCE ? 0 : left;
     }
 
     public List<Volunteer> findBySkill(Skill skill) {
