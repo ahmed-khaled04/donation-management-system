@@ -13,7 +13,9 @@ import impacthub.persistence.GenericDAO;
 
 import java.time.LocalDateTime;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 /** Creates and manages events and tells its observers when an event changes. */
 public class EventService implements Subject {
@@ -22,15 +24,24 @@ public class EventService implements Subject {
     private final List<Observer> observers = new ArrayList<>();
     private final GenericDAO<Event> events = new GenericDAO<>(Event.class);
     private final GenericDAO<Ticket> tickets = new GenericDAO<>(Ticket.class);
+    /** One creator per kind of event; a new kind only needs a new factory here. */
+    private final Map<String, EventFactory> factories = new LinkedHashMap<>();
+
+    public EventService() {
+        factories.put("Fundraiser", new FundraiserFactory());
+        factories.put("Workshop", new WorkshopFactory());
+        factories.put("Outreach", new OutreachFactory());
+    }
 
     public Event createEvent(String type, String name, LocalDateTime date, String venue) {
-        String cleanName = Validation.requireText(name, "The event name");
-        String cleanVenue = Validation.requireText(venue, "The venue");
-        Validation.requireFutureDate(date);
-        Event event = EventFactory.create(type, cleanName, date, cleanVenue);
+        EventFactory factory = factories.get(type);
+        if (factory == null) {
+            throw new IllegalArgumentException("Unknown event type: " + type);
+        }
+        Event event = factory.makeEvent(name, date, venue);
         events.insert(event);
         notifyObservers(new ChangeEvent("EVENT_CREATED", event,
-                "Created " + event.getType() + " #" + event.getId() + " \"" + cleanName + "\""));
+                "Created " + event.getType() + " #" + event.getId() + " \"" + event.getName() + "\""));
         return event;
     }
 
