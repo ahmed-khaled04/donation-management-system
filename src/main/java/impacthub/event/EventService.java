@@ -75,7 +75,7 @@ public class EventService implements Subject {
     /** Extras: "VIP" adds VIP seating, "MEAL" adds dinner. The holder is registered for the event. */
     public Ticket sellTicket(Event event, Person person, List<String> extras) {
         requireNotOver(event);
-        event.register(person); // does nothing if they are already registered
+        event.sellTicket(person);
         events.update(event);
         Ticket ticket = new BasicTicket(BASE_TICKET_PRICE, event, person);
         if (extras.contains("VIP")) {
@@ -100,23 +100,24 @@ public class EventService implements Subject {
         notifyObservers(new ChangeEvent("EVENT_REMINDER", event, "Sent reminders for " + event.getName()));
     }
 
-    /** Stub for Seif: the State pattern (EventState classes) will replace these status checks. */
+    public void startEvent(Event event) {
+        event.start();
+        saveNewStatus(event, "Started ");
+    }
+
     public void completeEvent(Event event) {
-        close(event, EventStatus.COMPLETED, "Completed ");
+        event.complete();
+        saveNewStatus(event, "Completed ");
     }
 
-    /** Stub for Seif: the State pattern (EventState classes) will replace these status checks. */
     public void cancelEvent(Event event) {
-        close(event, EventStatus.CANCELLED, "Cancelled ");
+        event.cancel();
+        saveNewStatus(event, "Cancelled ");
     }
 
-    private void close(Event event, EventStatus status, String verb) {
-        if (event.getStatus() == EventStatus.COMPLETED || event.getStatus() == EventStatus.CANCELLED) {
-            throw new IllegalArgumentException(event.getName() + " is already " + event.getStatus().name().toLowerCase() + ".");
-        }
-        event.setStatus(status);
+    private void saveNewStatus(Event event, String verb) {
         events.update(event);
-        notifyObservers(new ChangeEvent("EVENT_" + status, event, verb + event.getName()));
+        notifyObservers(new ChangeEvent("EVENT_" + event.getStatus(), event, verb + event.getName()));
     }
 
     private static void requireNotOver(Event event) {
