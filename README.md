@@ -2,7 +2,7 @@
 
 CSE336 Software Design Patterns, Phase 2. Java 25 · JavaFX 21 · SQLite · Maven
 
-- Requirements and design: [docs/SRS.pdf](docs/SRS.pdf) (source: `docs/srs/SRS.html`)
+- Requirements and design: [docs/T25-SRS.pdf](docs/T25-SRS.pdf) (source: `docs/srs/SRS.html`)
 - Class diagram: [docs/class-diagram/](docs/class-diagram/)
 
 ## Run
