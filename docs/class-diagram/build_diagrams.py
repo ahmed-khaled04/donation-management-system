@@ -52,6 +52,7 @@ PATTERNS = [
      "FoodAidImpactStrategy EducationImpactStrategy ImpactReport BeneficiaryController"),
     ("03-observer", "Observer pattern - services, session and the activity log",
      "Subject Observer ReceiptObserver ThankYouObserver StatsObserver AttendeeNotificationObserver StockObserver ChangeEvent "
+     "VolunteerNotificationObserver BeneficiaryNotificationObserver Assignment MessageController "
      "NotificationService Message Person Donor PersonService Session DonationService Donation Receipt EventService Event "
      "DistributionService Distribution Resource VolunteerService LookupController DashboardController ActivityLogService ActivityEntry"),
     ("04-decorator", "Decorator pattern - receipts and tickets",
@@ -66,9 +67,9 @@ PATTERNS = [
      "VolunteerController LookupController GenericDAO DatabaseManager ActivityLogService"),
     ("07-mvc-lookups", "MVC architecture and CRUD lookup tables",
      "Volunteer PersonService Session DonationService EventService DistributionService Resource Need VolunteerService Skill "
-     "ResourceCategory View DonationView EventView BeneficiaryView VolunteerView PersonView LookupView DashboardView AdminView "
+     "ResourceCategory View DonationView EventView BeneficiaryView VolunteerView PersonView LookupView MessageView DashboardView AdminView "
      "DonationController EventController BeneficiaryController VolunteerController PersonController LookupController "
-     "DashboardController AdminController GenericDAO ActivityLogService ActivityEntry"),
+     "MessageController DashboardController AdminController GenericDAO ActivityLogService ActivityEntry"),
     ("08-state", "State pattern - the event (context) delegates to its current state; every state knows its event",
      "Person Event Workshop EventStatus EventState PlannedState OngoingState CompletedState CancelledState EventService EventController"),
     ("09-adapter", "Adapter pattern - real e-mail and SMS providers (adaptees) behind NotificationStrategy (target)",

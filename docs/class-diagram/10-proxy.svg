@@ -279,7 +279,7 @@
 <path fill="none" stroke="#c3a992" d="M34,-326C34,-326 280.25,-326 280.25,-326 286.25,-326 292.25,-332 292.25,-338 292.25,-338 292.25,-424 292.25,-424 292.25,-430 286.25,-436 280.25,-436 280.25,-436 34,-436 34,-436 28,-436 22,-430 22,-424 22,-424 22,-338 22,-338 22,-332 28,-326 34,-326"/>
 <path fill="#fad9bc" stroke="none" d="M30.67,-414C30.67,-414 283.58,-414 283.58,-414 286.92,-414 290.25,-417.33 290.25,-420.67 290.25,-420.67 290.25,-427.33 290.25,-427.33 290.25,-430.67 286.92,-434 283.58,-434 283.58,-434 30.67,-434 30.67,-434 27.33,-434 24,-430.67 24,-427.33 24,-427.33 24,-420.67 24,-420.67 24,-417.33 27.33,-414 30.67,-414"/>
 <text xml:space="preserve" text-anchor="start" x="101.62" y="-420.55" font-family="Helvetica,sans-Serif" font-weight="bold" font-size="11.00">DashboardController</text>
-<text xml:space="preserve" text-anchor="start" x="27" y="-401" font-family="Helvetica,sans-Serif" font-size="11.00">&#45;wasLoggedIn: boolean</text>
+<text xml:space="preserve" text-anchor="start" x="27" y="-401" font-family="Helvetica,sans-Serif" font-size="11.00">&#45;previousUser: Person</text>
 <text xml:space="preserve" text-anchor="start" x="27" y="-382" font-family="Helvetica,sans-Serif" font-size="11.00">+update(source: Subject, change: ChangeEvent): void</text>
 <text xml:space="preserve" text-anchor="start" x="27" y="-370" font-family="Helvetica,sans-Serif" font-size="11.00">+refresh(): void</text>
 <text xml:space="preserve" text-anchor="start" x="27" y="-358" font-family="Helvetica,sans-Serif" font-size="11.00">+openService(service: Supplier&lt;View&gt;): void</text>

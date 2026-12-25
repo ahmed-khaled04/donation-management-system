@@ -117,7 +117,7 @@
   <div class="row l2"><span>3.5 Beneficiary Management</span><span class="dots"></span><span class="pn" data-for="3.5 Beneficiary Management">8</span></div>
   <div class="row l2"><span>3.6 Communication</span><span class="dots"></span><span class="pn" data-for="3.6 Communication">8</span></div>
   <div class="row l2"><span>3.7 Administration - Lookup Tables</span><span class="dots"></span><span class="pn" data-for="3.7 Administration - Lookup Tables">8</span></div>
-  <div class="row l2"><span>3.8 Dashboard</span><span class="dots"></span><span class="pn" data-for="3.8 Dashboard">8</span></div>
+  <div class="row l2"><span>3.8 Dashboard</span><span class="dots"></span><span class="pn" data-for="3.8 Dashboard">9</span></div>
   <div class="row l2"><span>3.9 Admin Page</span><span class="dots"></span><span class="pn" data-for="3.9 Admin Page">9</span></div>
   <div class="row l1"><span>4. Client Requirements</span><span class="dots"></span><span class="pn" data-for="4. Client Requirements">10</span></div>
   <div class="row l1"><span>5. Non-Functional Requirements</span><span class="dots"></span><span class="pn" data-for="5. Non-Functional Requirements">11</span></div>
@@ -192,12 +192,12 @@
 <table>
   <thead><tr><th style="width:26%">Module</th><th>Main functions</th></tr></thead>
   <tbody>
-    <tr><td>People and accounts</td><td>Sign up as donor, volunteer or beneficiary; log in and out with a hashed password; search and delete people; each person has a role and a preferred contact channel</td></tr>
+    <tr><td>People and accounts</td><td>Sign up as donor, volunteer or beneficiary; log in and out with a hashed password; search, edit and delete people; each person has a role and a preferred contact channel</td></tr>
     <tr><td>Donation management</td><td>Record online, check and in-kind donations; list donations; issue receipts with optional tax information and thank-you note; thank donors automatically; produce yearly tax statements</td></tr>
-    <tr><td>Event management</td><td>Create fundraisers, workshops and outreach programs; register attendees; sell tickets with extras; reschedule events and notify attendees; start, complete and cancel events; mark attendance</td></tr>
-    <tr><td>Volunteer management</td><td>Store skills, availability and preferences; assign one volunteer or a whole team to an event; track hours; issue certificates</td></tr>
-    <tr><td>Beneficiary management</td><td>Store households and their needs, distribute resources from stock, evaluate the impact of programs</td></tr>
-    <tr><td>Communication</td><td>Notify people automatically through their preferred channel (e-mail, SMS or social media)</td></tr>
+    <tr><td>Event management</td><td>Create fundraisers, workshops and outreach programs; register attendees; sell tickets with extras; change the date or venue and send reminders to attendees; start, complete and cancel events; mark attendance</td></tr>
+    <tr><td>Volunteer management</td><td>Store skills, availability and preferences; find who suits an event; assign one volunteer or a whole team to an event; track hours; issue certificates</td></tr>
+    <tr><td>Beneficiary management</td><td>Store households and their needs, add and restock resources, distribute them, evaluate the impact of programs</td></tr>
+    <tr><td>Communication</td><td>Notify people automatically through their preferred channel (e-mail, SMS or social media); send messages to a person or a group; post on social media</td></tr>
     <tr><td>Administration</td><td>Admin page with an overview of every module, user management, staff accounts, four reports and closing events; lookup tables for volunteer skills and resource categories</td></tr>
     <tr><td>Undo and redo</td><td>Undo and redo event date changes, volunteer assignments, logged hours, distributions and new staff accounts</td></tr>
     <tr><td>Dashboard</td><td>Open every service, log in, sign up and log out from one window; show the last 10 actions from all services</td></tr>
@@ -211,8 +211,8 @@
     <tr><td>Administrator</td><td>Everything a staff member can do, plus the admin page: overview, users, staff accounts, reports</td></tr>
     <tr><td>Staff member</td><td>Records donations and distributions, manages people, events, volunteer assignments and the lookup tables</td></tr>
     <tr><td>Donor</td><td>Gives money or goods, buys event tickets, receives receipts and thank-you messages</td></tr>
-    <tr><td>Volunteer</td><td>Gives time at events, receives event updates and certificates</td></tr>
-    <tr><td>Beneficiary</td><td>Receives support and updates about events that concern them</td></tr>
+    <tr><td>Volunteer</td><td>Gives time at events, receives assignment messages, event updates and certificates</td></tr>
+    <tr><td>Beneficiary</td><td>Receives support, a message about each distribution and updates about events that concern them</td></tr>
   </tbody>
 </table>
 
@@ -241,7 +241,7 @@
 <!-- ============================ 3 ============================ -->
 <section class="new-page">
 <h1>3. Functional Requirements</h1>
-<p>Each requirement has an identifier, a description and the phase that delivered it. "Service only" means the operation is implemented and working in the model, but the user interface has no button for it.</p>
+<p>Each requirement has an identifier, a description and the phase that delivered it.</p>
 
 <h2>3.1 People and Accounts</h2>
 <table>
@@ -252,7 +252,7 @@
     <tr><td>FR-P3</td><td>The system shall store only a SHA-256 hash of each password and log people in by e-mail and password.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-P4</td><td>The system shall let staff search people by name; an empty name lists everyone.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-P5</td><td>The system shall let staff delete a person by id.</td><td>Phase 1 - implemented</td></tr>
-    <tr><td>FR-P6</td><td>The system shall keep each person's preferred contact channel (e-mail by default).</td><td>Phase 1 - implemented</td></tr>
+    <tr><td>FR-P6</td><td>The system shall keep each person's preferred contact channel (e-mail by default) and let staff change it, together with the phone and social media handle.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-P7</td><td>The system shall open no service until the user has logged in or signed up; signing up logs the new person in, and logging out closes every open service window.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-P8</td><td>The system shall refuse a sign-up with an invalid e-mail, a phone that is not 7 to 15 digits, a password shorter than 4 characters or an e-mail that is already registered, and shall refuse deleting your own account while logged in.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-P9</td><td>The system shall open the service windows only for staff and administrators, and the admin page only for administrators; anyone else sees a message instead.</td><td>Phase 2 - implemented</td></tr>
@@ -264,7 +264,7 @@
 <table>
   <thead><tr><th class="id">ID</th><th>Requirement</th><th class="status">Status</th></tr></thead>
   <tbody>
-    <tr><td>FR-D1</td><td>The system shall store donor details: donor type (individual or corporate), tax id and total donated.</td><td>Phase 1 - service only</td></tr>
+    <tr><td>FR-D1</td><td>The system shall store donor details: donor type (individual or corporate), tax id and total donated. Staff can edit the type and tax id.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-D2</td><td>The system shall record a donation of type online, check or in-kind for a donor with an amount.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-D3</td><td>The system shall reject a donation whose amount is not more than 0, is not a number or is above 1,000,000,000.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-D4</td><td>The system shall keep each type's own details: transaction id and gateway (online), check number, bank and clearing date (check), item description, quantity and estimated value (in-kind).</td><td>Phase 1 - implemented</td></tr>
@@ -284,7 +284,7 @@
     <tr><td>FR-E2</td><td>The system shall register people for an event and never register the same person twice.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-E3</td><td>The system shall sell tickets (100 EGP) with optional VIP seating (+150 EGP) and dinner (+40 EGP); the holder is registered for the event, and sold tickets are saved and can be listed per event.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-E4</td><td>The system shall change an event's date to a date in the future and inform every attendee, leaving out people who were deleted.</td><td>Phase 1 - implemented</td></tr>
-    <tr><td>FR-E5</td><td>The system shall change an event's venue and send reminders, informing every attendee.</td><td>Phase 1 - service only</td></tr>
+    <tr><td>FR-E5</td><td>The system shall change the venue of a planned event and send reminders for it, informing every attendee.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-E6</td><td>The system shall mark the attendance of registered people while an event is ongoing.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-E7</td><td>The system shall move events through their status: a planned event can be started or cancelled, an ongoing event can be completed or cancelled, and a completed or cancelled event cannot change. People register, buy tickets and get a new date only while the event is planned, and a workshop accepts no more people than its capacity (30).</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-E8</td><td>The system shall refuse registrations and ticket sales for an event that has already taken place.</td><td>Phase 1 - implemented</td></tr>
@@ -296,11 +296,11 @@
 <table>
   <thead><tr><th class="id">ID</th><th>Requirement</th><th class="status">Status</th></tr></thead>
   <tbody>
-    <tr><td>FR-V1</td><td>The system shall store volunteers' skills (from the Skill lookup table), availability and preferences, and list them.</td><td>Phase 1 - service only</td></tr>
+    <tr><td>FR-V1</td><td>The system shall store volunteers' skills (from the Skill lookup table), availability and preferences, let staff edit them, and list them.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-V2</td><td>The system shall assign a volunteer to an event with a required role, once per event, and list the event's assignments.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-V3</td><td>The system shall track hours per assignment and per volunteer, refusing hours that are not more than 0, are not a number or are above 24 per entry, and hours for a volunteer who was deleted.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-V4</td><td>The system shall issue a volunteer certificate with the total hours.</td><td>Phase 1 - implemented</td></tr>
-    <tr><td>FR-V5</td><td>The system shall find the volunteers who have a given skill.</td><td>Phase 1 - service only</td></tr>
+    <tr><td>FR-V5</td><td>The system shall list the volunteers who suit an event: those who have the needed skill and are not assigned to it yet, with those who prefer that type of event first.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-V6</td><td>The system shall assign a team of volunteers to an event in one action: everyone is assigned or no one is.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-V7</td><td>The system shall undo and redo assignments, team assignments and logged hours, and shall not remove an assignment that still has hours.</td><td>Phase 2 - implemented</td></tr>
   </tbody>
@@ -310,11 +310,12 @@
 <table>
   <thead><tr><th class="id">ID</th><th>Requirement</th><th class="status">Status</th></tr></thead>
   <tbody>
-    <tr><td>FR-B1</td><td>The system shall store beneficiaries with address, family size and a list of needs (category, description, priority), and list them with the resources in stock.</td><td>Phase 1 - service only</td></tr>
+    <tr><td>FR-B1</td><td>The system shall store beneficiaries with address, family size and a list of needs (category, description, priority), let staff edit them, and list them with the resources in stock.</td><td>Phase 2 - implemented</td></tr>
     <tr><td>FR-B2</td><td>The system shall record the distribution of a resource to a beneficiary, refusing quantities above the stock.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-B3</td><td>The system shall reduce the stock automatically after each distribution.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-B4</td><td>The system shall evaluate the impact of a program with a method suited to that program (food aid or education); a category stays in its program when it is renamed.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-B5</td><td>The system shall undo and redo a distribution, putting the quantity back in stock.</td><td>Phase 2 - implemented</td></tr>
+    <tr><td>FR-B6</td><td>The system shall let staff add a resource with a unique name, a unit, a quantity and a category, and restock an existing one.</td><td>Phase 2 - implemented</td></tr>
   </tbody>
 </table>
 
@@ -324,6 +325,9 @@
   <tbody>
     <tr><td>FR-C1</td><td>The system shall notify everyone concerned automatically when a donation is recorded or an event changes.</td><td>Phase 1 - implemented</td></tr>
     <tr><td>FR-C2</td><td>The system shall deliver each notification through the recipient's preferred channel - e-mail, SMS or social media - falling back to e-mail when needed.</td><td>Phase 1 - implemented</td></tr>
+    <tr><td>FR-C3</td><td>The system shall notify a volunteer who is assigned to an event or taken off it, and a beneficiary when a distribution to them is recorded or cancelled.</td><td>Phase 2 - implemented</td></tr>
+    <tr><td>FR-C4</td><td>Staff shall write a message to one person or to every donor, volunteer, beneficiary or staff member; each person receives it through their preferred channel.</td><td>Phase 2 - implemented</td></tr>
+    <tr><td>FR-C5</td><td>Staff shall publish a public post on social media.</td><td>Phase 2 - implemented</td></tr>
   </tbody>
 </table>
 
@@ -363,17 +367,17 @@
 <!-- ============================ 4 / 5 ============================ -->
 <section class="new-page">
 <h1>4. Client Requirements</h1>
-<p>The brief only lists the basic modules. This section adds what the organization's staff, donors, volunteers and beneficiaries need beyond them. CR-01 to CR-16 date from Phase 1, and we added CR-17 to CR-20 in Phase 2. The last column names the classes that satisfy each requirement. Some Phase 1 requirements list Phase 2 classes, because those classes now do part of the work.</p>
+<p>The brief only lists the basic modules. This section adds what the organization's staff, donors, volunteers and beneficiaries need beyond them. CR-01 to CR-16 date from Phase 1, and we added CR-17 to CR-23 in Phase 2. The last column names the classes that satisfy each requirement. Some Phase 1 requirements list Phase 2 classes, because those classes now do part of the work.</p>
 <table>
   <thead><tr><th class="id">ID</th><th>Client requirement</th><th style="width:34%">Satisfied by</th></tr></thead>
   <tbody>
-    <tr><td>CR-01</td><td>Every person has a preferred way to be contacted - e-mail, SMS or social media - and messages arrive through that channel. New sign-ups use e-mail.</td><td>Strategy: NotificationService; Adapter: EmailAdapter, SmsAdapter; SocialMediaStrategy</td></tr>
+    <tr><td>CR-01</td><td>Every person has a preferred way to be contacted - e-mail, SMS or social media - and messages arrive through that channel. New sign-ups use e-mail until staff change it.</td><td>Strategy: NotificationService; Adapter: EmailAdapter, SmsAdapter; SocialMediaStrategy</td></tr>
     <tr><td>CR-02</td><td>Every donor is thanked automatically right after donating.</td><td>Observer: ThankYouObserver</td></tr>
     <tr><td>CR-03</td><td>A receipt is printed for every donation without staff asking for it.</td><td>Observer: ReceiptObserver</td></tr>
     <tr><td>CR-04</td><td>A donor decides whether the receipt includes tax information and a thank-you note.</td><td>Decorator: TaxInfoDecorator, ThankYouNoteDecorator</td></tr>
     <tr><td>CR-05</td><td>Each donor's running total is always up to date, and the organization's total raised is kept up to date while the application runs.</td><td>Observer: StatsObserver</td></tr>
     <tr><td>CR-06</td><td>Event tickets can include VIP seating and dinner in any combination.</td><td>Decorator: VipDecorator, MealDecorator</td></tr>
-    <tr><td>CR-07</td><td>Attendees hear about date changes without staff contacting each one.</td><td>Observer: AttendeeNotificationObserver</td></tr>
+    <tr><td>CR-07</td><td>Attendees hear about date and venue changes without staff contacting each one.</td><td>Observer: AttendeeNotificationObserver</td></tr>
     <tr><td>CR-08</td><td>Nobody can be registered twice for the same event.</td><td>Event.register(), EventService</td></tr>
     <tr><td>CR-09</td><td>Distributions can never exceed the stock, and the stock is reduced automatically.</td><td>DistributionService, Observer: StockObserver</td></tr>
     <tr><td>CR-10</td><td>Food aid is measured by the number of people fed; education by how well distributions match recorded needs.</td><td>Strategy: FoodAid/EducationImpactStrategy</td></tr>
@@ -387,6 +391,9 @@
     <tr><td>CR-18</td><td>The administrator can generate a donor's yearly tax statement, a volunteer's hours, an event's attendance or the impact of a program without collecting the numbers by hand.</td><td>Template Method: ReportGenerator and its four reports; Facade: ImpactHubFacade</td></tr>
     <tr><td>CR-19</td><td>Staff can assign a whole team of volunteers to an event in one action. If one of them cannot be assigned, nobody is.</td><td>Command: MacroCommand, AssignVolunteerCommand; VolunteerController</td></tr>
     <tr><td>CR-20</td><td>People can only open what their role allows. The service windows are for staff and administrators. The admin page, where staff accounts are created, is for administrators only.</td><td>Proxy: ProtectedViewProxy; Role, Session, ImpactHubFacade</td></tr>
+    <tr><td>CR-21</td><td>Staff see which volunteers suit an event by skill and preference before assigning them.</td><td>VolunteerService, VolunteerController, VolunteerView</td></tr>
+    <tr><td>CR-22</td><td>Volunteers and beneficiaries hear about their assignments and distributions without staff contacting them.</td><td>Observer: VolunteerNotificationObserver, BeneficiaryNotificationObserver</td></tr>
+    <tr><td>CR-23</td><td>Staff can write to one person or a whole group, and announce outreach publicly on social media.</td><td>MessageView, MessageController; Strategy: NotificationService, SocialMediaStrategy</td></tr>
   </tbody>
 </table>
 
@@ -417,8 +424,8 @@
   <thead><tr><th style="width:13%">Layer</th><th style="width:44%">Classes and packages (<code>impacthub.*</code>)</th><th>Responsibility</th></tr></thead>
   <tbody>
     <tr><td>Model</td><td>persistence, people, lookup, notification (+ channels, adapters), observer, donation (+ receipt), event (+ ticket, state), volunteer, beneficiary, command, report, admin (facade), dashboard (activity log), Validation - the services, domain classes and the data store</td><td>Business data and rules: services, domain classes, patterns and storage.</td></tr>
-    <tr><td>View</td><td>View (interface) and PersonView, DonationView, EventView, VolunteerView, BeneficiaryView, LookupView, DashboardView, AdminView; ProtectedViewProxy (security) stands in front of the service windows</td><td>The JavaFX windows: read the user's input and display results. Each view creates and talks only to its own controller (1 to 1).</td></tr>
-    <tr><td>Controller</td><td>PersonController, DonationController, EventController, VolunteerController, BeneficiaryController, LookupController, DashboardController, AdminController</td><td>One controller per window: receives the input, calls the services (through a command when the action can be undone) and tells the view what to show.</td></tr>
+    <tr><td>View</td><td>View (interface) and PersonView, DonationView, EventView, VolunteerView, BeneficiaryView, MessageView, LookupView, DashboardView, AdminView; ProtectedViewProxy (security) stands in front of the service windows</td><td>The JavaFX windows: read the user's input and display results. Each view creates and talks only to its own controller (1 to 1).</td></tr>
+    <tr><td>Controller</td><td>PersonController, DonationController, EventController, VolunteerController, BeneficiaryController, MessageController, LookupController, DashboardController, AdminController</td><td>One controller per window: receives the input, calls the services (through a command when the action can be undone) and tells the view what to show.</td></tr>
     <tr><td>Entry point</td><td>impacthub.App</td><td>Creates the services, plugs in the notification strategies, subscribes the observers, adds the sample data and opens the dashboard.</td></tr>
   </tbody>
 </table>
@@ -429,14 +436,14 @@
 <table>
   <thead><tr><th style="width:26%">Rule</th><th>How the design meets it</th></tr></thead>
   <tbody>
-    <tr><td>No empty classes</td><td>All 115 classes have attributes or operations; enumerations list their values.</td></tr>
-    <tr><td>No standalone classes</td><td>Every class, including each enumeration, takes part in at least one of the 266 relationships.</td></tr>
+    <tr><td>No empty classes</td><td>All 119 classes have attributes or operations; enumerations list their values.</td></tr>
+    <tr><td>No standalone classes</td><td>Every class, including each enumeration, takes part in at least one of the 290 relationships.</td></tr>
     <tr><td>No inheritance cycles</td><td>All hierarchies are trees.</td></tr>
-    <tr><td>No single inheritance</td><td>Every parent has at least two children and every interface at least two implementations, e.g. Person (5), Donation (3), DonationFactory (3), Event (3), EventFactory (3), EventState (4), Command (7), ReportGenerator (4), Receipt (2), ReceiptDecorator (2), Ticket (2), TicketDecorator (2), View (9), Observer (7), Subject (8), NotificationStrategy (5), ImpactEvaluationStrategy (2).</td></tr>
+    <tr><td>No single inheritance</td><td>Every parent has at least two children and every interface at least two implementations, e.g. Person (5), Donation (3), DonationFactory (3), Event (3), EventFactory (3), EventState (4), Command (7), ReportGenerator (4), Receipt (2), ReceiptDecorator (2), Ticket (2), TicketDecorator (2), View (10), Observer (9), Subject (9), NotificationStrategy (5), ImpactEvaluationStrategy (2).</td></tr>
     <tr><td>Use interfaces</td><td>Subject, Observer, NotificationStrategy, ImpactEvaluationStrategy, Receipt, Ticket, View, Command and EventState are interfaces; clients depend on them rather than on concrete classes.</td></tr>
     <tr><td>Balanced relationships</td><td>The diagrams use association, aggregation, composition, generalization, realization and dependency.</td></tr>
     <tr><td>No system class</td><td>There is no "System" class that does everything. The work is split across services, controllers and domain classes.</td></tr>
-    <tr><td>Diagram matches code</td><td>The diagrams and the code have the same 115 classes, and every operation in the diagrams exists in the code. This was checked automatically against the source.</td></tr>
+    <tr><td>Diagram matches code</td><td>The diagrams and the code have the same 119 classes, and every operation in the diagrams exists in the code. This was checked automatically against the source.</td></tr>
   </tbody>
 </table>
 
@@ -446,7 +453,7 @@
 <table>
   <thead><tr><th style="width:13%">Figure</th><th>Diagram</th><th style="width:30%">Grading item</th></tr></thead>
   <tbody>
-    <tr><td>Figure 1</td><td>Full class diagram - all 115 classes, interfaces and enumerations with their 266 relationships</td><td>Class diagram</td></tr>
+    <tr><td>Figure 1</td><td>Full class diagram - all 119 classes, interfaces and enumerations with their 290 relationships</td><td>Class diagram</td></tr>
     <tr><td>Figure 2</td><td>Notification channel and impact evaluation</td><td>Strategy pattern</td></tr>
     <tr><td>Figure 3</td><td>Notifications from the services and the session, and the activity log</td><td>Observer pattern</td></tr>
     <tr><td>Figure 4</td><td>Receipts and tickets</td><td>Decorator pattern</td></tr>
@@ -504,16 +511,17 @@ public boolean sendNotification(Person to, Message msg) {
 
 <h3>6.3.2 Observer (Figure 3)</h3>
 <p><b>Problem.</b> When a donation is recorded, an event changes or resources are distributed, several independent reactions must follow (receipt, thank-you, totals, attendee messages, stock, and the dashboard's list of actions). If the services called each reaction directly they would be tightly coupled to all of them.</p>
-<p><b>Solution.</b> DonationService, EventService, DistributionService, PersonService, VolunteerService, LookupController, Session and ActivityLogService implement Subject and keep a list of Observers. Every state change creates a <code>ChangeEvent</code> (type, payload, timestamp, description) and calls <code>notifyObservers(change)</code>, which calls <code>update(source, change)</code> on each observer. Each notification observer registers itself with its subject in its constructor, and <code>App</code> creates them when the application starts; ActivityLogService observes every other subject and saves each action, and DashboardController observes ActivityLogService to refresh the dashboard.</p>
+<p><b>Solution.</b> DonationService, EventService, DistributionService, PersonService, VolunteerService, LookupController, MessageController, Session and ActivityLogService implement Subject and keep a list of Observers. Every state change creates a <code>ChangeEvent</code> (type, payload, timestamp, description) and calls <code>notifyObservers(change)</code>, which calls <code>update(source, change)</code> on each observer. Each notification observer registers itself with its subject in its constructor, and <code>App</code> creates them when the application starts; ActivityLogService observes every other subject and saves each action, and DashboardController observes ActivityLogService to refresh the dashboard.</p>
 <table>
   <thead><tr><th style="width:20%">Role</th><th style="width:32%">Class</th><th>In the code</th></tr></thead>
   <tbody>
     <tr><td>Subject</td><td>Subject (interface)</td><td>registerObserver(), removeObserver(), notifyObservers(change)</td></tr>
     <tr><td>Observer</td><td>Observer (interface)</td><td>update(source, change)</td></tr>
-    <tr><td>Concrete subjects</td><td>DonationService, EventService, DistributionService</td><td>recordDonation(); createEvent(), changeDate(), changeVenue(), registerAttendee(), markAttendance(), sellTicket(), sendReminders(), startEvent(), completeEvent(), cancelEvent(); recordDistribution(), cancelDistribution()</td></tr>
-    <tr><td>Concrete subjects</td><td>PersonService, VolunteerService, LookupController, Session, ActivityLogService</td><td>register(), delete(); assign(), unassign(), logHours(), removeHours(), generateCertificate(); createItem(), updateItem(), deleteItem(); login(), logout(); update()</td></tr>
+    <tr><td>Concrete subjects</td><td>DonationService, EventService, DistributionService</td><td>recordDonation(); createEvent(), changeDate(), changeVenue(), registerAttendee(), markAttendance(), sellTicket(), sendReminders(), startEvent(), completeEvent(), cancelEvent(); recordDistribution(), cancelDistribution(), addResource(), restock()</td></tr>
+    <tr><td>Concrete subjects</td><td>PersonService, VolunteerService, LookupController, MessageController, Session, ActivityLogService</td><td>register(), updateContact(), updateDonor(), updateVolunteer(), updateBeneficiary(), addNeed(), removeNeed(), delete(); assign(), unassign(), logHours(), removeHours(), generateCertificate(); createItem(), updateItem(), deleteItem(); sendToPerson(), sendToGroup(), postPublicly(); login(), logout(); update()</td></tr>
     <tr><td>Concrete observers</td><td>ReceiptObserver, ThankYouObserver, StatsObserver</td><td>Print the receipt; thank the donor; update the donor's and the organization's totals</td></tr>
     <tr><td>Concrete observers</td><td>AttendeeNotificationObserver, StockObserver</td><td>Message every attendee; reduce the resource's stock</td></tr>
+    <tr><td>Concrete observers</td><td>VolunteerNotificationObserver, BeneficiaryNotificationObserver</td><td>Message the volunteer about an assignment; message the beneficiary about a distribution</td></tr>
     <tr><td>Concrete observers</td><td>ActivityLogService, DashboardController</td><td>Save each action; refresh the dashboard</td></tr>
   </tbody>
 </table>
@@ -795,11 +803,11 @@ public String closeEvent(int eventId) {
 <!-- ============================ 7 ============================ -->
 <section class="new-page">
 <h1>7. Work Distribution</h1>
-<p>Each member owns a vertical slice of the system and the pattern used in it. Each of the 115 classes has one owner, and the history of the GitHub repository shows each member's commits.</p>
+<p>Each member owns a vertical slice of the system and the pattern used in it. Each of the 119 classes has one owner, and the history of the GitHub repository shows each member's commits.</p>
 <table>
   <thead><tr><th style="width:15%">Member</th><th style="width:9%">ID</th><th style="width:19%">Area</th><th style="width:15%">Patterns</th><th>Classes</th></tr></thead>
   <tbody>
-    <tr><td>Saifeldin Tamer ElSayes<br><span class="mono">@saifeldinsais</span></td><td>22P0233</td><td>Foundation, people and lookup tables: persistence, people, lookup</td><td>Singleton, CRUD lookup tables, MVC, Facade</td><td>DatabaseManager, GenericDAO, View, Person, Donor, Volunteer, Beneficiary, Skill, PersonService, PersonView, PersonController, ResourceCategory, LookupView, LookupController (and the App entry point). <b>Phase 2:</b> ImpactHubFacade, AdminOverview, AdminView, AdminController, CreateStaffCommand</td></tr>
+    <tr><td>Saifeldin Tamer ElSayes<br><span class="mono">@saifeldinsais</span></td><td>22P0233</td><td>Foundation, people and lookup tables: persistence, people, lookup</td><td>Singleton, CRUD lookup tables, MVC, Facade</td><td>DatabaseManager, GenericDAO, View, Person, Donor, Volunteer, Beneficiary, Skill, PersonService, PersonView, PersonController, ResourceCategory, LookupView, LookupController (and the App entry point). <b>Phase 2:</b> ImpactHubFacade, AdminOverview, AdminView, AdminController, CreateStaffCommand, MessageView, MessageController, VolunteerNotificationObserver, BeneficiaryNotificationObserver</td></tr>
     <tr><td>Ahmed Khaled Hamdy<br><span class="mono">@ahmed-khaled04</span></td><td>22P0024</td><td>Observer and notification core: observer, notification</td><td>Observer, Strategy (context), Adapter</td><td>Subject, Observer, ChangeEvent, ReceiptObserver, ThankYouObserver, StatsObserver, AttendeeNotificationObserver, StockObserver, NotificationService, NotificationStrategy, Channel, Message. <b>Phase 2:</b> EmailAdapter, SmsAdapter, SmtpMailClient, SmsGatewayClient</td></tr>
     <tr><td>Mohamed Emad Eldeen<br><span class="mono">@Mohamed-Dahy</span></td><td>22P0065</td><td>Donations, notification channels and the dashboard: donation, notification.channels, dashboard</td><td>Factory Method (donations), Strategy, Observer (subject and observer), MVC, Template Method</td><td>DonationService, DonationFactory, Donation, OnlineDonation, CheckDonation, InKindDonation, DonationView, DonationController, EmailStrategy, SmsStrategy, SocialMediaStrategy, DashboardView, DashboardController, ActivityLogService, ActivityEntry, Session, Validation. <b>Phase 2:</b> OnlineDonationFactory, CheckDonationFactory, InKindDonationFactory, ReportGenerator, TaxStatementReport, VolunteerHoursReport, EventAttendanceReport, ImpactSummaryReport</td></tr>
     <tr><td>Seif Eldeen Ibrahim<br><span class="mono">@seif-elden</span></td><td>22P0023</td><td>Events and volunteer logic: event, volunteer</td><td>Factory Method (events), Observer (subject), State</td><td>EventService, EventFactory, Event, Fundraiser, Workshop, Outreach, EventStatus, EventView, EventController, VolunteerService, Assignment, VolunteerController. <b>Phase 2:</b> EventState, PlannedState, OngoingState, CompletedState, CancelledState, FundraiserFactory, WorkshopFactory, OutreachFactory</td></tr>
@@ -822,7 +830,7 @@ public String closeEvent(int eventId) {
     <tr><td>State pattern</td><td>1</td><td>Figures 8 and 9</td><td>Event, EventState and its 4 states</td><td>event, event/state</td></tr>
     <tr><td>Proxy pattern</td><td>1</td><td>Figure 11</td><td>ProtectedViewProxy, View, Role, Session</td><td>security, people</td></tr>
     <tr><td>Admin pages</td><td>1</td><td>Figure 14</td><td>AdminView, AdminController, AdminOverview (requirements FR-M1 to FR-M5)</td><td>admin</td></tr>
-    <tr><td>Core module management</td><td>1</td><td>Figure 1</td><td>People, donations, events, volunteers, beneficiaries and lookup tables (Section 3)</td><td>the package of each module</td></tr>
+    <tr><td>Core module management</td><td>1</td><td>Figure 1</td><td>People, donations, events, volunteers, beneficiaries, messages and lookup tables (Section 3)</td><td>the package of each module</td></tr>
     <tr><td>All system working</td><td>1</td><td>-</td><td>App; demonstration scenario in Section 9.3; automated tests</td><td>App; src/test/java</td></tr>
   </tbody>
 </table>
@@ -831,13 +839,13 @@ public String closeEvent(int eventId) {
 <table>
   <thead><tr><th style="width:15%">Grading item</th><th style="width:7%">Marks</th><th style="width:13%">Diagram</th><th>Classes</th><th style="width:21%">Source location</th></tr></thead>
   <tbody>
-    <tr><td>Class diagram</td><td>1</td><td>Figure 1 (and all figures)</td><td>All 115 classes, interfaces and enumerations</td><td>docs/class-diagram/</td></tr>
+    <tr><td>Class diagram</td><td>1</td><td>Figure 1 (and all figures)</td><td>All 119 classes, interfaces and enumerations</td><td>docs/class-diagram/</td></tr>
     <tr><td>Strategy pattern</td><td>0.5</td><td>Figure 2</td><td>NotificationStrategy, ImpactEvaluationStrategy and their concrete strategies; NotificationService, ImpactEvaluator</td><td>notification, notification/channels, notification/adapters, beneficiary</td></tr>
-    <tr><td>Observer pattern</td><td>0.5</td><td>Figure 3</td><td>Subject, Observer, ChangeEvent; 8 concrete subjects; 7 concrete observers</td><td>observer, dashboard and the concrete subjects</td></tr>
+    <tr><td>Observer pattern</td><td>0.5</td><td>Figure 3</td><td>Subject, Observer, ChangeEvent; 9 concrete subjects; 9 concrete observers</td><td>observer, dashboard and the concrete subjects</td></tr>
     <tr><td>Decorator pattern</td><td>0.5</td><td>Figure 4</td><td>Receipt + ReceiptDecorator family; Ticket + TicketDecorator family</td><td>donation/receipt, event/ticket</td></tr>
     <tr><td>Factory pattern</td><td>0.5</td><td>Figure 5</td><td>DonationFactory and EventFactory with their concrete creators and products</td><td>donation, event</td></tr>
     <tr><td>Singleton pattern</td><td>0.5</td><td>Figure 6</td><td>DatabaseManager (with GenericDAO)</td><td>persistence</td></tr>
-    <tr><td>MVC</td><td>0.5</td><td>Figure 7</td><td>View and 8 views, 8 controllers, App</td><td>*View, *Controller in each module; App</td></tr>
+    <tr><td>MVC</td><td>0.5</td><td>Figure 7</td><td>View and 9 views, 9 controllers, App</td><td>*View, *Controller in each module; App</td></tr>
     <tr><td>Client requirements</td><td>0.5</td><td>-</td><td>Section 4 (CR-01 to CR-20)</td><td>-</td></tr>
     <tr><td>CRUD lookup tables</td><td>0.5</td><td>Figure 7</td><td>Skill, ResourceCategory, GenericDAO, LookupController, LookupView</td><td>lookup, people, persistence</td></tr>
   </tbody>
@@ -870,11 +878,12 @@ public String closeEvent(int eventId) {
 <h2>9.3 Demonstration Scenario</h2>
 <ol>
   <li><b>Roles (Proxy):</b> start the application with a fresh database; the service buttons are disabled. Log in as sara@mail.com / 1234, a donor, and click Donations: access is refused. Log out and log in as admin@impacthub.org / 1234.</li>
-  <li><b>People:</b> search with an empty name to see everyone's ids; try to delete person 7, yourself (refused).</li>
+  <li><b>People:</b> search with an empty name to see everyone's ids; try to delete person 7, yourself (refused). Edit person 1 and save a tax id; edit person 3, tick Teaching and Workshop and save; edit person 5 and add a need.</li>
   <li><b>Donations:</b> record an Online donation of 500 EGP for donor 1. The terminal shows the receipt and the thank-you e-mail (Observer, Adapter). Record a Check donation of 200 EGP for donor 2: the thank-you arrives by SMS (Strategy). Generate a receipt for donation 1 with tax information and a thank-you note (Decorator).</li>
-  <li><b>Events:</b> create a Workshop (Factory Method). Register person 1 for event 1 and sell person 2 a ticket for it with VIP seating and dinner (290 EGP). Change the date of event 1: both attendees are notified (Observer). Press Undo and the old date returns (Command). Press Mark attended for person 1 (refused, the event has not started), then Start, then Mark attended again. Try to register person 3 (refused), then press Complete (State).</li>
-  <li><b>Volunteers:</b> assign volunteer 3 to event 2 as "First aider"; log 4 hours on assignment 1; press Undo and then Redo (Command). Assign the team 4,3 to event 2: volunteer 3 is already there, so nobody is assigned (Macro Command). Issue a certificate for volunteer 3.</li>
-  <li><b>Beneficiaries:</b> give 10 rice bags (resource 1) to beneficiary 5 and see the stock drop to 190 (Observer); press Undo and then Redo; try 500 bags (refused); give 1 school kit (resource 2) to beneficiary 6; evaluate the Food and the Education impact (Strategy).</li>
+  <li><b>Events:</b> create a Workshop (Factory Method). Register person 1 for event 1 and sell person 2 a ticket for it with VIP seating and dinner (290 EGP). Change the date of event 1: both attendees are notified (Observer). Press Undo and the old date returns (Command). Change the venue and press Send reminders: both are notified again. Press Mark attended for person 1 (refused, the event has not started), then Start, then Mark attended again. Try to register person 3 (refused), then press Complete (State).</li>
+  <li><b>Volunteers:</b> choose the skill First aid, enter event 2 and press Find suitable volunteers: volunteer 3 is listed as preferred. Then assign volunteer 3 to event 2 as "First aider" (the volunteer is notified); log 4 hours on assignment 1; press Undo and then Redo (Command). Assign the team 4,3 to event 2: volunteer 3 is already there, so nobody is assigned (Macro Command). Issue a certificate for volunteer 3.</li>
+  <li><b>Beneficiaries:</b> give 10 rice bags (resource 1) to beneficiary 5 and see the stock drop to 190 (Observer); press Undo and then Redo; try 500 bags (refused); give 1 school kit (resource 2) to beneficiary 6; evaluate the Food and the Education impact (Strategy). Restock resource 1 and add a new resource.</li>
+  <li><b>Messages:</b> send a message to the DONOR group: donor 1 gets an e-mail and donor 2 an SMS (Strategy, Adapter). Post it on social media.</li>
   <li><b>Lookup tables:</b> load the Skill table, create "Driving", rename it and delete it; try to delete skill 1, which is in use (refused).</li>
   <li><b>Admin (Facade):</b> see the overview; create a staff account, then undo and redo it on the History tab. On the Reports tab generate TAX for donor 1, HOURS for volunteer 3, ATTENDANCE for event 1 and IMPACT for category 1 (Template Method). Close event 2: it is in the future, so it is cancelled.</li>
   <li><b>Dashboard:</b> see the last 10 actions, newest first (Observer). Log out and every open window closes. Log in with the new staff account: the services open, but Admin is refused (Proxy). Close the dashboard to exit, start again and log in as the administrator: the data and the actions are still there.</li>

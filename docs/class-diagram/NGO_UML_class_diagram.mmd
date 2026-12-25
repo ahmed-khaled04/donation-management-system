@@ -42,6 +42,18 @@ direction TB
             +update(source: Subject, change: ChangeEvent) void
         }
 
+        class VolunteerNotificationObserver {
+            -subject: Subject
+            -notificationService: NotificationService
+            +update(source: Subject, change: ChangeEvent) void
+        }
+
+        class BeneficiaryNotificationObserver {
+            -subject: Subject
+            -notificationService: NotificationService
+            +update(source: Subject, change: ChangeEvent) void
+        }
+
         class StockObserver {
             -subject: Subject
             +update(source: Subject, change: ChangeEvent) void
@@ -84,6 +96,7 @@ direction TB
 
         class SocialMediaStrategy {
             +send(to: Person, msg: Message) boolean
+            +post(msg: Message) void
         }
 
         class Channel {
@@ -175,6 +188,12 @@ direction TB
             +findById(id: int) Person
             +searchByName(name: String) List~Person~
             +update(p: Person) void
+            +updateContact(p: Person, phone: String, channel: Channel, socialHandle: String) void
+            +updateDonor(d: Donor, donorType: String, taxId: String) void
+            +updateVolunteer(v: Volunteer, skills: List~Skill~, availability: List~String~, preferences: List~String~) void
+            +updateBeneficiary(b: Beneficiary, address: String, familySize: int) void
+            +addNeed(b: Beneficiary, category: ResourceCategory, description: String, priority: int) void
+            +removeNeed(b: Beneficiary, index: int) void
             +delete(id: int) boolean
         }
 
@@ -470,6 +489,8 @@ direction TB
             +getDistributionsByBeneficiary(b: Beneficiary) List~Distribution~
             +evaluateImpact(programType: String) ImpactReport
             +cancelDistribution(d: Distribution) void
+            +addResource(name: String, unit: String, quantity: int, category: ResourceCategory) Resource
+            +restock(r: Resource, quantity: int) void
         }
 
         class Distribution {
@@ -528,6 +549,8 @@ direction TB
             +assign(v: Volunteer, e: Event, role: String) Assignment
             +logHours(a: Assignment, hours: double) void
             +findBySkill(skill: Skill) List~Volunteer~
+            +findSuitable(e: Event, skill: Skill) List~Volunteer~
+            +prefers(v: Volunteer, e: Event) boolean
             +getAssignmentsByEvent(e: Event) List~Assignment~
             +generateCertificate(v: Volunteer) VolunteerCertificate
             +unassign(a: Assignment) void
@@ -600,6 +623,11 @@ direction TB
             +showLoginForm() void
             +showSignupForm() void
             +showProfile(p: Person) void
+            +showEditForm(p: Person, skills: List~Skill~, categories: List~ResourceCategory~) void
+        }
+
+        class MessageView {
+            +registerObserver(o: Observer) void
         }
 
         class LookupView {
@@ -636,6 +664,8 @@ direction TB
             +loadEvents() void
             +createEvent(type: String, name: String, date: DateTime, venue: String) void
             +changeDate(eventId: int, newDate: DateTime) void
+            +changeVenue(eventId: int, newVenue: String) void
+            +sendReminders(eventId: int) void
             +registerAttendee(eventId: int, personId: int) void
             +markAttendance(eventId: int, personId: int) void
             +sellTicket(eventId: int, personId: int, extras: List~String~) void
@@ -650,6 +680,9 @@ direction TB
             -invoker: CommandInvoker
             +loadBeneficiaries() void
             +recordDistribution(beneficiaryId: int, resourceId: int, quantity: int) void
+            +getCategories() List~ResourceCategory~
+            +addResource(name: String, unit: String, quantity: int, category: ResourceCategory) void
+            +restock(resourceId: int, quantity: int) void
             +showImpact(programType: String) void
             +undo() void
             +skipUndo() void
@@ -659,6 +692,8 @@ direction TB
         class VolunteerController {
             -invoker: CommandInvoker
             +loadVolunteers() void
+            +getSkills() List~Skill~
+            +findSuitable(eventId: int, skill: Skill) void
             +assign(volunteerId: int, eventId: int, role: String) void
             +logHours(assignmentId: int, hours: double) void
             +issueCertificate(volunteerId: int) void
@@ -685,8 +720,22 @@ direction TB
             +signup(type: String, name: String, email: String, phone: String, password: String) void
             +login(email: String, password: String) void
             +search(name: String) void
+            +openEditForm(id: int) void
+            +saveContact(id: int, phone: String, channel: Channel, socialHandle: String) void
+            +saveDonor(id: int, donorType: String, taxId: String) void
+            +saveVolunteer(id: int, chosenSkills: List~Skill~, availability: String, preferences: List~String~) void
+            +saveBeneficiary(id: int, address: String, familySize: int) void
+            +addNeed(id: int, category: ResourceCategory, description: String, priority: int) void
+            +removeNeed(id: int, index: int) void
             +deletePerson(id: int) void
             +isLoggedIn() boolean
+        }
+
+        class MessageController {
+            -observers: List~Observer~
+            +sendToPerson(personId: int, subject: String, body: String) void
+            +sendToGroup(role: Role, subject: String, body: String) void
+            +postPublicly(subject: String, body: String) void
         }
 
         class LookupController {
@@ -698,7 +747,7 @@ direction TB
         }
 
         class DashboardController {
-            -wasLoggedIn: boolean
+            -previousUser: Person
             +update(source: Subject, change: ChangeEvent) void
             +refresh() void
             +openService(service: Supplier~View~) void
@@ -981,6 +1030,8 @@ direction TB
     style StatsObserver fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#4E2600
     style AttendeeNotificationObserver fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#4E2600
     style StockObserver fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#4E2600
+    style BeneficiaryNotificationObserver fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#4E2600
+    style VolunteerNotificationObserver fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#4E2600
     style ChangeEvent fill:#FFF3E0,stroke:#EF6C00,stroke-width:2px,color:#4E2600
     %% Notifications_Strategy
     style NotificationService fill:#FCE4EC,stroke:#C2185B,stroke-width:2px,color:#560027
@@ -1053,6 +1104,7 @@ direction TB
     style VolunteerView fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#00363A
     style PersonView fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#00363A
     style LookupView fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#00363A
+    style MessageView fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#00363A
     style DashboardView fill:#E0F7FA,stroke:#00838F,stroke-width:2px,color:#00363A
     %% Controllers_MVC
     style DonationController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
@@ -1061,6 +1113,7 @@ direction TB
     style VolunteerController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
     style PersonController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
     style LookupController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
+    style MessageController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
     style DashboardController fill:#E3F2FD,stroke:#1565C0,stroke-width:2px,color:#0D2A4A
     %% Persistence_Singleton
     style GenericDAO fill:#ECEFF1,stroke:#455A64,stroke-width:2px,color:#1C262B
@@ -1113,6 +1166,8 @@ direction TB
     Observer <|.. StatsObserver
     Observer <|.. AttendeeNotificationObserver
     Observer <|.. StockObserver
+    Observer <|.. VolunteerNotificationObserver
+    Observer <|.. BeneficiaryNotificationObserver
     Observer ..> ChangeEvent
 
     %% ----- relationships: NOTIFICATIONS (Strategy) -----
@@ -1204,6 +1259,7 @@ direction TB
     View <|.. VolunteerView
     View <|.. PersonView
     View <|.. LookupView
+    View <|.. MessageView
 
     %% ----- relationships: LOOKUP TABLES (CRUD) -----
     LookupController ..> Skill : manages
@@ -1322,6 +1378,29 @@ direction TB
     LookupController ..> Resource : renames category
     LookupController ..> Need : renames category
     DistributionService ..> ResourceCategory : finds program
+
+    %% ----- relationships: messages, notified volunteers and beneficiaries, details and stock -----
+    VolunteerNotificationObserver --> VolunteerService : subject
+    VolunteerNotificationObserver --> NotificationService : tells volunteer
+    VolunteerNotificationObserver ..> Assignment : reads
+    VolunteerNotificationObserver ..> Message
+    BeneficiaryNotificationObserver --> DistributionService : subject
+    BeneficiaryNotificationObserver --> NotificationService : tells beneficiary
+    BeneficiaryNotificationObserver ..> Distribution : reads
+    BeneficiaryNotificationObserver ..> Message
+    MessageView "1" -- "1" MessageController
+    MessageController --> NotificationService : sends
+    MessageController --> SocialMediaStrategy : posts
+    MessageController --> PersonService : finds people
+    MessageController ..> Message : creates
+    MessageController ..> Validation : validates
+    MessageController ..> ChangeEvent : raises
+    Subject <|.. MessageController
+    ActivityLogService ..> MessageController : observes
+    PersonController ..> GenericDAO : loads lookups
+    PersonService ..> Need : adds
+    DistributionService ..> Resource : adds, restocks
+    DistributionService ..> Validation : validates
 
     %% ===================== PHASE 2 RELATIONSHIPS =====================
 

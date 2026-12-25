@@ -39,7 +39,7 @@ On the dashboard, click **Log in**. Sample accounts use password `1234`:
 `admin@impacthub.org` (admin, added to any database that has no admin).
 Log in as `admin@impacthub.org` to open management services. The admin can
 create staff accounts from **Admin**. Staff and admins can open **People**,
-**Donations**, **Events**, **Volunteers**, **Beneficiaries**, and **Lookup tables**.
+**Donations**, **Events**, **Volunteers**, **Beneficiaries**, **Messages** and **Lookup tables**.
 Only an admin can open **Admin** (overview, users and staff accounts, reports,
 undo/redo). Donor, volunteer, and beneficiary accounts cannot open management
 windows. See [Proxy and roles](docs/phase2-proxy-roles.md).
@@ -58,7 +58,7 @@ close the app and delete that database file.
 | `event`, `volunteer` (service, assignment, controller) | Seif (@seif-elden) |
 | `donation.receipt`, `event.ticket`, `volunteer` (view, certificate) | Yousef (@YoussifSameh2004) |
 | `beneficiary` | Tobgi (@tob-git) |
-| `admin` (Phase 2: Facade, admin page) | Sais (@saifeldinsais) |
+| `admin` (Phase 2: Facade, admin page), Messages window | Sais (@saifeldinsais) |
 | `notification.adapters` (Phase 2: Adapter) | Khaled (@ahmed-khaled04) |
 | `report` (Phase 2: Template Method) | Dahy (@Mohamed-Dahy) |
 | `event.state` (Phase 2: State) | Seif (@seif-elden) |

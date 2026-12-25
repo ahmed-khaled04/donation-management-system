@@ -25,7 +25,7 @@ digraph G {
   }
   subgraph cluster_CTRL {
     label=<<FONT POINT-SIZE="15" COLOR="#706154"><B>CONTROLLER | MVC + ADMIN</B></FONT>>; fillcolor="#fff1e5"; color="#fad9bc"; margin=14;
-    DashboardController [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c3a992"><TR><TD BGCOLOR="#fad9bc" STYLE="ROUNDED" CELLPADDING="4"><B>DashboardController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-wasLoggedIn: boolean<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+update(source: Subject, change: ChangeEvent): void<BR ALIGN="LEFT"/>+refresh(): void<BR ALIGN="LEFT"/>+openService(service: Supplier&lt;View&gt;): void<BR ALIGN="LEFT"/>+openAuth(openWindow: Runnable): void<BR ALIGN="LEFT"/>+logout(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
+    DashboardController [label=<<TABLE BORDER="1" CELLBORDER="0" CELLSPACING="1" CELLPADDING="3" STYLE="ROUNDED" BGCOLOR="white" COLOR="#c3a992"><TR><TD BGCOLOR="#fad9bc" STYLE="ROUNDED" CELLPADDING="4"><B>DashboardController</B></TD></TR><TR><TD ALIGN="LEFT" BALIGN="LEFT">-previousUser: Person<BR ALIGN="LEFT"/></TD></TR><HR/><TR><TD ALIGN="LEFT" BALIGN="LEFT">+update(source: Subject, change: ChangeEvent): void<BR ALIGN="LEFT"/>+refresh(): void<BR ALIGN="LEFT"/>+openService(service: Supplier&lt;View&gt;): void<BR ALIGN="LEFT"/>+openAuth(openWindow: Runnable): void<BR ALIGN="LEFT"/>+logout(): void<BR ALIGN="LEFT"/></TD></TR></TABLE>>];
   }
   subgraph cluster_PROXY {
     label=<<FONT POINT-SIZE="15" COLOR="#6f5252"><B>SECURITY | PROXY</B></FONT>>; fillcolor="#fdecec"; color="#f4c4c4"; margin=14;
