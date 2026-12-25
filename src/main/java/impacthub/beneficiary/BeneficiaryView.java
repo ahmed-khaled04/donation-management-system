@@ -1,6 +1,7 @@
 package impacthub.beneficiary;
 
 import impacthub.View;
+import impacthub.lookup.ResourceCategory;
 import impacthub.people.PersonService;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
@@ -14,7 +15,7 @@ import javafx.stage.Stage;
 
 import java.util.List;
 
-/** Beneficiaries window: list beneficiaries and stock, record distributions and evaluate impact. */
+/** Beneficiaries window: list beneficiaries and stock, add stock, record distributions and evaluate impact. */
 public class BeneficiaryView implements View {
     private final BeneficiaryController controller;
     private final TextArea output = new TextArea();
@@ -44,6 +45,36 @@ public class BeneficiaryView implements View {
             }
         });
 
+        Button restock = new Button("Restock");
+        restock.setOnAction(e -> {
+            try {
+                controller.restock(Integer.parseInt(resourceId.getText().trim()), Integer.parseInt(quantity.getText().trim()));
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter numbers for the resource id and quantity.");
+            }
+        });
+
+        TextField newName = new TextField();
+        newName.setPromptText("resource name");
+        TextField newUnit = new TextField();
+        newUnit.setPromptText("unit, e.g. bags");
+        TextField newQuantity = new TextField();
+        newQuantity.setPromptText("quantity");
+        List<ResourceCategory> categories = controller.getCategories();
+        ComboBox<String> category = new ComboBox<>();
+        category.setPromptText("category");
+        categories.forEach(c -> category.getItems().add(c.getName()));
+        Button add = new Button("Add resource");
+        add.setOnAction(e -> {
+            int index = category.getSelectionModel().getSelectedIndex();
+            try {
+                controller.addResource(newName.getText(), newUnit.getText(), Integer.parseInt(newQuantity.getText().trim()),
+                        index < 0 ? null : categories.get(index));
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter a number for the quantity.");
+            }
+        });
+
         Button undo = new Button("Undo");
         undo.setOnAction(e -> controller.undo());
         Button skipUndo = new Button("Skip undo");
@@ -60,15 +91,17 @@ public class BeneficiaryView implements View {
         output.setEditable(false);
         output.setPrefRowCount(14);
         VBox root = new VBox(8, load,
-                new Label("Distribution"), new HBox(8, beneficiaryId, resourceId, quantity, give),
+                new Label("Distribution (Restock uses the resource id and quantity)"),
+                new HBox(8, beneficiaryId, resourceId, quantity, give, restock),
                 new HBox(8, undo, skipUndo, redo),
+                new Label("New resource"), new HBox(8, newName, newUnit, newQuantity, category, add),
                 new Label("Program impact"), new HBox(8, program, impact),
                 output);
         root.setStyle("-fx-padding: 10;");
 
         Stage stage = new Stage();
         stage.setTitle("Beneficiaries");
-        stage.setScene(new Scene(root, 640, 520));
+        stage.setScene(new Scene(root, 780, 600));
         stage.show();
     }
 

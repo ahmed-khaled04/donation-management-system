@@ -1,5 +1,6 @@
 package impacthub.beneficiary;
 
+import impacthub.Validation;
 import impacthub.lookup.ResourceCategory;
 import impacthub.observer.ChangeEvent;
 import impacthub.observer.Observer;
@@ -14,6 +15,8 @@ import java.util.stream.Collectors;
 
 /** Hands resources to beneficiaries and evaluates the impact of each program. */
 public class DistributionService implements Subject {
+    private static final int MAX_STOCK = 1_000_000;
+
     private final List<Observer> observers = new ArrayList<>();
     private final GenericDAO<Distribution> distributions = new GenericDAO<>(Distribution.class);
     private final GenericDAO<Resource> resources = new GenericDAO<>(Resource.class);
@@ -48,6 +51,31 @@ public class DistributionService implements Subject {
         notifyObservers(new ChangeEvent("DISTRIBUTION_CANCELLED", d,
                 "Cancelled giving " + d.getQuantity() + " " + r.getUnit() + " of " + r.getName()
                         + " to " + d.getBeneficiary().getName()));
+    }
+
+    public Resource addResource(String name, String unit, int quantity, ResourceCategory category) {
+        String cleanName = Validation.requireText(name, "The resource name");
+        String cleanUnit = Validation.requireText(unit, "The unit");
+        Validation.requirePositive(quantity, MAX_STOCK, "Quantity");
+        if (category == null) {
+            throw new IllegalArgumentException("Please choose a category.");
+        }
+        if (resources.findAll().stream().anyMatch(r -> r.getName().equalsIgnoreCase(cleanName))) {
+            throw new IllegalArgumentException(cleanName + " already exists. Restock it instead.");
+        }
+        Resource r = new Resource(cleanName, cleanUnit, quantity, category);
+        resources.insert(r);
+        notifyObservers(new ChangeEvent("RESOURCE_ADDED", r, "Added " + quantity + " " + cleanUnit + " of " + cleanName));
+        return r;
+    }
+
+    public void restock(Resource r, int quantity) {
+        Validation.requirePositive(quantity, MAX_STOCK, "Quantity");
+        Validation.requirePositive((double) r.getStockQuantity() + quantity, MAX_STOCK, "The stock");
+        r.setStockQuantity(r.getStockQuantity() + quantity);
+        resources.update(r);
+        notifyObservers(new ChangeEvent("RESOURCE_RESTOCKED", r,
+                "Restocked " + quantity + " " + r.getUnit() + " of " + r.getName()));
     }
 
     public List<Distribution> getDistributionsByBeneficiary(Beneficiary b) {

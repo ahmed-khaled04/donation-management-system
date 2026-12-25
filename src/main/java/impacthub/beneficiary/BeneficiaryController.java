@@ -3,6 +3,7 @@ package impacthub.beneficiary;
 import impacthub.command.Command;
 import impacthub.command.CommandInvoker;
 import impacthub.command.RecordDistributionCommand;
+import impacthub.lookup.ResourceCategory;
 import impacthub.people.Beneficiary;
 import impacthub.people.Person;
 import impacthub.people.PersonService;
@@ -19,6 +20,7 @@ public class BeneficiaryController {
     private final DistributionService distributionService;
     private final PersonService personService;
     private final GenericDAO<Resource> resources = new GenericDAO<>(Resource.class);
+    private final GenericDAO<ResourceCategory> categories = new GenericDAO<>(ResourceCategory.class);
     private final CommandInvoker invoker = new CommandInvoker();
     private final Map<Command, Beneficiary> beneficiaryOf = new HashMap<>(); // whose records to refresh
 
@@ -59,6 +61,34 @@ public class BeneficiaryController {
                     + ". " + resources.findById(resourceId).getStockQuantity() + " left in stock.");
             refresh(b);
         } catch (IllegalArgumentException | IllegalStateException e) {
+            view.showMessage(e.getMessage());
+        }
+    }
+
+    public List<ResourceCategory> getCategories() {
+        return categories.findAll();
+    }
+
+    public void addResource(String name, String unit, int quantity, ResourceCategory category) {
+        try {
+            Resource r = distributionService.addResource(name, unit, quantity, category);
+            view.showMessage("Added " + r.getName() + " as resource #" + r.getId() + ".");
+            showResources();
+        } catch (IllegalArgumentException e) {
+            view.showMessage(e.getMessage());
+        }
+    }
+
+    public void restock(int resourceId, int quantity) {
+        Resource r = resources.findById(resourceId);
+        if (r == null) {
+            view.showMessage("No resource with id " + resourceId + ".");
+            return;
+        }
+        try {
+            distributionService.restock(r, quantity);
+            view.showMessage(r.getName() + " now has " + r.getStockQuantity() + " " + r.getUnit() + " in stock.");
+        } catch (IllegalArgumentException e) {
             view.showMessage(e.getMessage());
         }
     }
