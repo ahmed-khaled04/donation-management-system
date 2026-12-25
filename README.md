@@ -58,7 +58,7 @@ close the app and delete that database file.
 | `event`, `volunteer` (service, assignment, controller) | Seif (@seif-elden) |
 | `donation.receipt`, `event.ticket`, `volunteer` (view, certificate) | Yousef (@YoussifSameh2004) |
 | `beneficiary` | Tobgi (@tob-git) |
-| `admin` (Phase 2: Facade, admin page), Messages window | Sais (@saifeldinsais) |
+| `admin` (Phase 2: Facade, admin page) | Sais (@saifeldinsais) |
 | `notification.adapters` (Phase 2: Adapter) | Khaled (@ahmed-khaled04) |
 | `report` (Phase 2: Template Method) | Dahy (@Mohamed-Dahy) |
 | `event.state` (Phase 2: State) | Seif (@seif-elden) |
