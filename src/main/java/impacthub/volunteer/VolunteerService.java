@@ -11,6 +11,7 @@ import impacthub.people.Volunteer;
 import impacthub.persistence.GenericDAO;
 
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 /** Assigns volunteers to events, tracks their hours and issues certificates. */
@@ -101,6 +102,26 @@ public class VolunteerService implements Subject {
                 .map(p -> (Volunteer) p)
                 .filter(v -> v.getSkills().stream().anyMatch(s -> s.getId() == skill.getId()))
                 .toList();
+    }
+
+    /**
+     * The volunteers who suit an event: not assigned to it yet and with the skill it needs (null means any skill).
+     * Those who prefer this type of event come first.
+     */
+    public List<Volunteer> findSuitable(Event e, Skill skill) {
+        List<Integer> assigned = getAssignmentsByEvent(e).stream().map(a -> a.getVolunteer().getId()).toList();
+        List<Volunteer> qualified = skill != null ? findBySkill(skill) : people.findAll().stream()
+                .filter(Volunteer.class::isInstance)
+                .map(Volunteer.class::cast)
+                .toList();
+        return qualified.stream()
+                .filter(v -> !assigned.contains(v.getId()))
+                .sorted(Comparator.comparing((Volunteer v) -> !prefers(v, e)))
+                .toList();
+    }
+
+    public boolean prefers(Volunteer v, Event e) {
+        return v.getPreferences().stream().anyMatch(type -> type.equalsIgnoreCase(e.getType()));
     }
 
     public List<Assignment> getAssignmentsByEvent(Event e) {

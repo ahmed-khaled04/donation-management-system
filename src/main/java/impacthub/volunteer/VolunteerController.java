@@ -25,6 +25,7 @@ public class VolunteerController {
     private final PersonService personService;
     private final GenericDAO<Event> events = new GenericDAO<>(Event.class);
     private final GenericDAO<Assignment> assignments = new GenericDAO<>(Assignment.class);
+    private final GenericDAO<Skill> skills = new GenericDAO<>(Skill.class);
     private final CommandInvoker invoker = new CommandInvoker();
     private final Map<Command, Event> eventOf = new HashMap<>(); // which list to refresh after undo or redo
     private final List<MacroCommand> teams = new ArrayList<>();
@@ -39,12 +40,34 @@ public class VolunteerController {
         view.showMessage("--- volunteers ---");
         for (Person p : personService.searchByName("")) {
             if (p instanceof Volunteer v) {
-                String skills = v.getSkills().stream().map(Skill::getName).collect(Collectors.joining(", "));
-                view.showMessage("#" + v.getId() + " " + v.getName() + " | skills: " + skills
-                        + " | available: " + String.join(", ", v.getAvailability())
-                        + " | prefers: " + String.join(", ", v.getPreferences())
-                        + " | " + v.getTotalHours() + " h");
+                view.showMessage(describe(v));
             }
+        }
+    }
+
+    private static String describe(Volunteer v) {
+        String skillNames = v.getSkills().stream().map(Skill::getName).collect(Collectors.joining(", "));
+        return "#" + v.getId() + " " + v.getName() + " | skills: " + skillNames
+                + " | available: " + String.join(", ", v.getAvailability())
+                + " | prefers: " + String.join(", ", v.getPreferences())
+                + " | " + v.getTotalHours() + " h";
+    }
+
+    public List<Skill> getSkills() {
+        return skills.findAll();
+    }
+
+    /** Lists who suits the event by skill and preference, best first; [preferred] marks those who prefer this type of event. skill null means any skill. */
+    public void findSuitable(int eventId, Skill skill) {
+        Event e = events.findById(eventId);
+        if (e == null) {
+            view.showMessage("No event with id " + eventId + ".");
+            return;
+        }
+        List<Volunteer> suitable = volunteerService.findSuitable(e, skill);
+        view.showMessage("--- " + suitable.size() + " suitable volunteer(s) for " + e.getName() + " (" + e.getType() + ") ---");
+        for (Volunteer v : suitable) {
+            view.showMessage((volunteerService.prefers(v, e) ? "[preferred] " : "") + describe(v));
         }
     }
 

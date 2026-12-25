@@ -2,8 +2,10 @@ package impacthub.volunteer;
 
 import impacthub.View;
 import impacthub.people.PersonService;
+import impacthub.people.Skill;
 import javafx.scene.Scene;
 import javafx.scene.control.Button;
+import javafx.scene.control.ComboBox;
 import javafx.scene.control.Label;
 import javafx.scene.control.TextArea;
 import javafx.scene.control.TextField;
@@ -14,8 +16,10 @@ import javafx.stage.Stage;
 import java.util.Arrays;
 import java.util.List;
 
-/** Volunteers window: list volunteers, assign them, log hours and issue certificates. */
+/** Volunteers window: list volunteers, find who suits an event, assign them, log hours and issue certificates. */
 public class VolunteerView implements View {
+    private static final String ANY_SKILL = "Any skill";
+
     private final VolunteerController controller;
     private final TextArea output = new TextArea();
 
@@ -41,6 +45,21 @@ public class VolunteerView implements View {
                         Integer.parseInt(eventId.getText().trim()), role.getText().trim());
             } catch (NumberFormatException ex) {
                 showMessage("Please enter numbers for the volunteer id and event id.");
+            }
+        });
+
+        ComboBox<String> skill = new ComboBox<>();
+        skill.getItems().add(ANY_SKILL);
+        List<Skill> skills = controller.getSkills();
+        skills.forEach(s -> skill.getItems().add(s.getName()));
+        skill.setValue(ANY_SKILL);
+        Button suitable = new Button("Find suitable volunteers");
+        suitable.setOnAction(e -> {
+            int index = skill.getSelectionModel().getSelectedIndex(); // 0 is "Any skill"
+            try {
+                controller.findSuitable(Integer.parseInt(eventId.getText().trim()), index == 0 ? null : skills.get(index - 1));
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter a number for the event id.");
             }
         });
 
@@ -94,6 +113,7 @@ public class VolunteerView implements View {
         output.setPrefRowCount(14);
         VBox root = new VBox(8, load,
                 new Label("Assign to an event"), new HBox(8, volunteerId, eventId, role, assign),
+                new Label("Who suits the event above? (skill needed)"), new HBox(8, skill, suitable),
                 new Label("Assign a team (uses the event id and role above)"), new HBox(8, teamIds, assignTeam),
                 new Label("Hours"), new HBox(8, assignmentId, hours, log),
                 new HBox(8, undo, skipUndo, redo), certificate, output);
@@ -101,7 +121,7 @@ public class VolunteerView implements View {
 
         Stage stage = new Stage();
         stage.setTitle("Volunteers");
-        stage.setScene(new Scene(root, 620, 600));
+        stage.setScene(new Scene(root, 640, 660));
         stage.show();
     }
 
