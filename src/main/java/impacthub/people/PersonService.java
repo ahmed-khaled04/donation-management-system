@@ -1,7 +1,9 @@
 package impacthub.people;
 
 import impacthub.Validation;
+import impacthub.beneficiary.Need;
 import impacthub.event.Event;
+import impacthub.lookup.ResourceCategory;
 import impacthub.notification.Channel;
 import impacthub.observer.ChangeEvent;
 import impacthub.observer.Observer;
@@ -20,6 +22,7 @@ public class PersonService implements Subject {
     private static final String EMAIL_FORMAT = "[^@\\s]+@[^@\\s]+\\.[^@\\s]+";
     private static final String PHONE_FORMAT = "\\+?[0-9]{7,15}";
     private static final int MIN_PASSWORD_LENGTH = 4;
+    private static final int MAX_FAMILY_SIZE = 50;
 
     private final List<Observer> observers = new ArrayList<>();
     private final GenericDAO<Person> people = new GenericDAO<>(Person.class);
@@ -31,10 +34,7 @@ public class PersonService implements Subject {
         if (!cleanEmail.matches(EMAIL_FORMAT)) {
             throw new IllegalArgumentException("Please enter a valid e-mail, for example name@mail.com.");
         }
-        String cleanPhone = phone == null ? "" : phone.trim();
-        if (!cleanPhone.isEmpty() && !cleanPhone.matches(PHONE_FORMAT)) {
-            throw new IllegalArgumentException("The phone must be 7 to 15 digits, or left empty.");
-        }
+        String cleanPhone = checkPhone(phone);
         if (password == null || password.length() < MIN_PASSWORD_LENGTH) {
             throw new IllegalArgumentException("The password must be at least " + MIN_PASSWORD_LENGTH + " characters.");
         }
@@ -76,6 +76,78 @@ public class PersonService implements Subject {
         return people.findAll().stream()
                 .filter(p -> p.getName().toLowerCase().contains(text))
                 .toList();
+    }
+
+    /** Saves how to reach the person. SMS needs a phone number and social media needs a handle. */
+    public void updateContact(Person p, String phone, Channel channel, String socialHandle) {
+        String cleanPhone = checkPhone(phone);
+        String handle = checkOptional(socialHandle, "The social media handle").replaceFirst("^@", "");
+        if (channel == Channel.SMS && cleanPhone.isEmpty()) {
+            throw new IllegalArgumentException("Contact by SMS needs a phone number.");
+        }
+        if (channel == Channel.SOCIAL && handle.isEmpty()) {
+            throw new IllegalArgumentException("Contact by social media needs a handle.");
+        }
+        p.setPhone(cleanPhone);
+        p.setPreferredChannel(channel);
+        p.setSocialHandle(handle);
+        saveDetails(p);
+    }
+
+    public void updateDonor(Donor d, String donorType, String taxId) {
+        String cleanTaxId = checkOptional(taxId, "The tax ID");
+        d.setDonorType(donorType);
+        d.setTaxId(cleanTaxId);
+        saveDetails(d);
+    }
+
+    public void updateVolunteer(Volunteer v, List<Skill> skills, List<String> availability, List<String> preferences) {
+        v.getSkills().clear();
+        v.getSkills().addAll(skills);
+        v.getAvailability().clear();
+        v.getAvailability().addAll(availability);
+        v.getPreferences().clear();
+        v.getPreferences().addAll(preferences);
+        saveDetails(v);
+    }
+
+    public void updateBeneficiary(Beneficiary b, String address, int familySize) {
+        String cleanAddress = Validation.requireText(address, "The address");
+        Validation.requirePositive(familySize, MAX_FAMILY_SIZE, "The family size");
+        b.setAddress(cleanAddress);
+        b.setFamilySize(familySize);
+        saveDetails(b);
+    }
+
+    public void addNeed(Beneficiary b, ResourceCategory category, String description, int priority) {
+        if (category == null) {
+            throw new IllegalArgumentException("Please choose a category for the need.");
+        }
+        b.getNeeds().add(new Need(category, Validation.requireText(description, "The need"), priority));
+        saveDetails(b);
+    }
+
+    /** index is the need's position in the beneficiary's list. */
+    public void removeNeed(Beneficiary b, int index) {
+        b.getNeeds().remove(index);
+        saveDetails(b);
+    }
+
+    private void saveDetails(Person p) {
+        update(p);
+        notifyObservers(new ChangeEvent("PERSON_UPDATED", p, "Updated the details of " + p.getName()));
+    }
+
+    private static String checkPhone(String phone) {
+        String clean = phone == null ? "" : phone.trim();
+        if (!clean.isEmpty() && !clean.matches(PHONE_FORMAT)) {
+            throw new IllegalArgumentException("The phone must be 7 to 15 digits, or left empty.");
+        }
+        return clean;
+    }
+
+    private static String checkOptional(String text, String label) {
+        return text == null || text.isBlank() ? "" : Validation.requireText(text, label);
     }
 
     /** Saves the person and refreshes the copy each event keeps in its attendee list. */
