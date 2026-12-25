@@ -16,16 +16,19 @@ import impacthub.event.EventView;
 import impacthub.lookup.LookupView;
 import impacthub.lookup.ResourceCategory;
 import impacthub.notification.Channel;
+import impacthub.notification.MessageView;
 import impacthub.notification.NotificationService;
 import impacthub.notification.adapters.EmailAdapter;
 import impacthub.notification.adapters.SmtpMailClient;
 import impacthub.notification.channels.SocialMediaStrategy;
 import impacthub.observer.AttendeeNotificationObserver;
+import impacthub.observer.BeneficiaryNotificationObserver;
 import impacthub.observer.ReceiptObserver;
 import impacthub.observer.StatsObserver;
 import impacthub.observer.StockObserver;
 import impacthub.observer.Subject;
 import impacthub.observer.ThankYouObserver;
+import impacthub.observer.VolunteerNotificationObserver;
 import impacthub.people.Beneficiary;
 import impacthub.people.Donor;
 import impacthub.people.PersonService;
@@ -55,7 +58,8 @@ public class App extends Application {
     @Override
     public void start(Stage stage) {
         NotificationService notificationService = new NotificationService();
-        notificationService.registerStrategy(Channel.SOCIAL, new SocialMediaStrategy());
+        SocialMediaStrategy socialMedia = new SocialMediaStrategy();
+        notificationService.registerStrategy(Channel.SOCIAL, socialMedia);
         // people with no preferred channel get e-mail, through the same adapter as everyone else
         notificationService.setStrategy(new EmailAdapter(new SmtpMailClient()));
 
@@ -68,7 +72,9 @@ public class App extends Application {
         new AttendeeNotificationObserver(eventService, notificationService);
         DistributionService distributionService = new DistributionService();
         new StockObserver(distributionService);
+        new BeneficiaryNotificationObserver(distributionService, notificationService);
         VolunteerService volunteerService = new VolunteerService();
+        new VolunteerNotificationObserver(volunteerService, notificationService);
 
         if (isEmptyDatabase(personService)) {
             addSampleData(personService, eventService);
@@ -88,6 +94,11 @@ public class App extends Application {
         services.put("Events", () -> new EventView(eventService, personService));
         services.put("Volunteers", () -> new VolunteerView(volunteerService, personService));
         services.put("Beneficiaries", () -> new BeneficiaryView(distributionService, personService));
+        services.put("Messages", () -> {
+            MessageView messages = new MessageView(notificationService, socialMedia, personService);
+            messages.registerObserver(activityLog);
+            return messages;
+        });
         services.put("Lookup tables", () -> {
             LookupView lookups = new LookupView();
             lookups.registerObserver(activityLog);

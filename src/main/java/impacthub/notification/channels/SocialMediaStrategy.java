@@ -12,4 +12,9 @@ public class SocialMediaStrategy implements NotificationStrategy {
         System.out.println("[SOCIAL to @" + handle + "] " + msg.getSubject() + " - " + msg.getBody());
         return true;
     }
+
+    /** A public post for outreach, addressed to nobody in particular. */
+    public void post(Message msg) {
+        System.out.println("[SOCIAL POST] " + msg.getSubject() + " - " + msg.getBody());
+    }
 }
