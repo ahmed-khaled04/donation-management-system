@@ -20,7 +20,7 @@ import java.time.format.DateTimeParseException;
 import java.util.ArrayList;
 import java.util.List;
 
-/** Events window: create events, list them, change dates and status, register people, mark attendance and sell tickets. */
+/** Events window: create events, list them, change dates, venues and status, send reminders, register people, mark attendance and sell tickets. */
 public class EventView implements View {
     private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
 
@@ -66,6 +66,25 @@ public class EventView implements View {
                         LocalDateTime.parse(newDate.getText().trim(), DATE));
             } catch (NumberFormatException | DateTimeParseException ex) {
                 showMessage("Please enter an event id and a date as yyyy-MM-dd HH:mm.");
+            }
+        });
+
+        TextField newVenue = new TextField();
+        newVenue.setPromptText("new venue");
+        Button changeVenue = new Button("Change venue");
+        changeVenue.setOnAction(e -> {
+            try {
+                controller.changeVenue(Integer.parseInt(eventId.getText().trim()), newVenue.getText());
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter a number for the event id.");
+            }
+        });
+        Button remind = new Button("Send reminders");
+        remind.setOnAction(e -> {
+            try {
+                controller.sendReminders(Integer.parseInt(eventId.getText().trim()));
+            } catch (NumberFormatException ex) {
+                showMessage("Please enter a number for the event id.");
             }
         });
 
@@ -138,6 +157,7 @@ public class EventView implements View {
                 load,
                 new Label("Existing event (use the event id)"), new HBox(8, eventId, newDate, change),
                 new HBox(8, new Label("Date changes"), undo, skipUndo, redo),
+                new HBox(8, newVenue, changeVenue, remind),
                 new HBox(8, personId, register, attended), new HBox(8, vip, meal, sell, listTickets),
                 new HBox(8, new Label("Status"), start, complete, cancel),
                 output);
@@ -145,7 +165,7 @@ public class EventView implements View {
 
         Stage stage = new Stage();
         stage.setTitle("Events");
-        stage.setScene(new Scene(root, 620, 600));
+        stage.setScene(new Scene(root, 620, 640));
         stage.show();
     }
 

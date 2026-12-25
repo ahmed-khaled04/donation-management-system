@@ -54,6 +54,7 @@ public class EventService implements Subject {
 
     public void changeVenue(Event event, String newVenue) {
         String venue = Validation.requireText(newVenue, "The venue");
+        requirePlanned(event);
         event.updateVenue(venue);
         events.update(event);
         notifyObservers(new ChangeEvent("EVENT_VENUE_CHANGED", event, "Moved " + event.getName() + " to venue " + venue));
@@ -107,7 +108,13 @@ public class EventService implements Subject {
                 .toList();
     }
 
+    /** Asks the observers to remind everyone registered. Only an event that is still to come has reminders. */
     public void sendReminders(Event event) {
+        requirePlanned(event);
+        requireNotOver(event);
+        if (event.getAttendees().isEmpty()) {
+            throw new IllegalArgumentException("Nobody is registered for " + event.getName() + " yet.");
+        }
         notifyObservers(new ChangeEvent("EVENT_REMINDER", event, "Sent reminders for " + event.getName()));
     }
 
@@ -129,6 +136,13 @@ public class EventService implements Subject {
     private void saveNewStatus(Event event, String verb) {
         events.update(event);
         notifyObservers(new ChangeEvent("EVENT_" + event.getStatus(), event, verb + event.getName()));
+    }
+
+    private static void requirePlanned(Event event) {
+        if (event.getStatus() != EventStatus.PLANNED) {
+            throw new IllegalArgumentException(event.getName() + " is " + event.getStatus().name().toLowerCase()
+                    + ", so this is only possible for a planned event.");
+        }
     }
 
     private static void requireNotOver(Event event) {

@@ -53,6 +53,35 @@ public class EventController {
         }
     }
 
+    public void changeVenue(int eventId, String newVenue) {
+        Event e = events.findById(eventId);
+        if (e == null) {
+            view.showMessage("No event with id " + eventId + ".");
+            return;
+        }
+        try {
+            eventService.changeVenue(e, newVenue);
+            view.showMessage(e.getName() + " moved to " + e.getVenue() + ". " + e.getAttendees().size() + " attendee(s) notified.");
+            loadEvents();
+        } catch (IllegalArgumentException ex) {
+            view.showMessage(ex.getMessage());
+        }
+    }
+
+    public void sendReminders(int eventId) {
+        Event e = events.findById(eventId);
+        if (e == null) {
+            view.showMessage("No event with id " + eventId + ".");
+            return;
+        }
+        try {
+            eventService.sendReminders(e);
+            view.showMessage("Reminder sent to " + e.getAttendees().size() + " attendee(s) of " + e.getName() + ".");
+        } catch (IllegalArgumentException ex) {
+            view.showMessage(ex.getMessage());
+        }
+    }
+
     /** action: "START", "COMPLETE" or "CANCEL". The event's current state decides whether it is allowed. */
     public void changeStatus(int eventId, String action) {
         Event e = events.findById(eventId);

@@ -5,7 +5,11 @@ import impacthub.notification.Message;
 import impacthub.notification.NotificationService;
 import impacthub.people.Person;
 
+import java.time.format.DateTimeFormatter;
+
 public class AttendeeNotificationObserver implements Observer {
+    private static final DateTimeFormatter DATE = DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm");
+
     private final Subject subject;
     private final NotificationService notificationService;
 
@@ -28,7 +32,7 @@ public class AttendeeNotificationObserver implements Observer {
         }
         Event event = (Event) change.getPayload();
         String detail = change.getType().equals("EVENT_VENUE_CHANGED")
-                ? event.getVenue() : String.valueOf(event.getDate());
+                ? event.getVenue() : event.getDate().format(DATE);
         Message msg = new Message("Update: " + event.getName(),
                 "The event " + event.getName() + " " + body + detail + ".");
         for (Person attendee : event.getAttendees()) {
